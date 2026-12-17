@@ -22,8 +22,7 @@ archivo, el año o un peso.
 latam-expansion-radar/
 ├── 0-data/
 │   ├── sources/<año>/      # descargas originales y fuentes.xlsx; la app no las lee
-│   ├── scenarios/          # escenarios de trabajo
-│   └── validated/          # escenarios aprobados
+│   └── scenarios/          # todos los escenarios
 ├── 1-src/                  # la lógica, plana: una clase por archivo, sin subcarpetas
 ├── 2-app/
 │   ├── app.py              # pestañas, cabecera y contexto compartido
@@ -39,7 +38,7 @@ latam-expansion-radar/
 
 | Clase | Responsabilidad |
 |---|---|
-| `FileManager` | El único lugar que arma rutas y toca archivos: listar validados y escenarios (el más reciente primero), guardar con nombre saneado sin sobrescribir y validar (copiar un escenario a `validated/`). |
+| `FileManager` | El único lugar que arma rutas y toca archivos: listar los escenarios (`default.xlsx` primero, luego el más reciente) y guardar uno nuevo con nombre saneado, sin sobrescribir nunca. |
 | `ExcelDataManager` | El único lugar que conoce los nombres en español de hojas y columnas. Lee el Excel y lo renombra a `countries`, `dimensions`, `variables`, `measurements`; al guardar hace lo contrario. |
 | `ExcelValidator` | `validate` devuelve la lista de errores (el archivo no se usa) y `warnings` la de avisos (se usa, pero falta algo). Ver [Validaciones del Excel](Excel-Validations.md). |
 | `RadarIndex` | La fórmula: último valor por año, normalización 0-100, promedios ponderados, cobertura e índice. Ver [Método de cálculo](Calculation-Method.md). |

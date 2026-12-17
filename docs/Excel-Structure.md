@@ -107,8 +107,8 @@ Lo que la app revisa exactamente está en [Validaciones del Excel](Excel-Validat
 
 | Carpeta | Qué guarda |
 |---|---|
-| `0-data/scenarios/` | Escenarios de trabajo: guardados desde Simulación o cargados en Configuración |
-| `0-data/validated/` | Escenarios aprobados; al abrir la app se usa el más reciente |
+| `0-data/scenarios/` | Todos los escenarios: `default.xlsx`, los guardados desde Simulación y los cargados en Configuración. La app abre siempre `default.xlsx`. |
 
 Los nombres se guardan en minúscula, sin tildes ni espacios (`Escenario México` → `escenario_mexico.xlsx`) y nunca se
-sobrescribe un archivo que ya existe. Los archivos se pueden abrir con Excel directamente desde su carpeta.
+sobrescribe un archivo que ya existe: el escenario del que partió una simulación queda intacto. Para reemplazar o
+borrar un escenario se hace directamente en la carpeta. Los archivos se pueden abrir con Excel directamente desde su carpeta.

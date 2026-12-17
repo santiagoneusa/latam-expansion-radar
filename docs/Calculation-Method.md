@@ -15,7 +15,7 @@
 
 Este documento explica, paso a paso, cómo el radar convierte los datos del Excel en un ranking, qué hace la
 simulación con los pesos y qué tan confiable es comparar países así. El código está en `1-src/RadarIndex.py` y
-`1-src/ScenarioManager.py`. Los números de ejemplo salen de `0-data/validated/default.xlsx`, con el último año
+`1-src/ScenarioManager.py`. Los números de ejemplo salen de `0-data/scenarios/default.xlsx`, con el último año
 disponible. Los términos están en el [Glosario](Glossary.md) y las hojas y columnas en
 [Estructura del Excel](Excel-Structure.md).
 

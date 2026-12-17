@@ -13,7 +13,7 @@ aplicación es [_Streamlit_](https://streamlit.io/) (Python); no tiene base de d
 
 ```text
 latam-expansion-radar/
-├── 0-data/             # Excel de escenarios y validados, y fuentes por año
+├── 0-data/             # escenarios (Excel) y fuentes por año
 ├── 1-src/              # la lógica (Python)
 ├── 2-app/              # la aplicación web (Streamlit)
 ├── docs/               # esta documentación

@@ -35,15 +35,21 @@ están en `.claude/rules/project-structure.md` y `.claude/rules/python.md`.
 - Las vistas son delgadas: llaman a las clases de `1-src` y dibujan; ninguna fórmula ni manejo de archivos dentro de
   una vista.
 - Para validar un cambio se abre la app y se revisa un país a mano (por ejemplo, México: índice 67.71 con
-  `validated/default.xlsx`).
+  `scenarios/default.xlsx`).
 
 # 4. Interfaz
 
 - Una sola familia de azules: más pálido es menos atractivo, más profundo es más atractivo
   (`#f3f7fc` → `#7eaad8` → `#2f6db3` → `#0b3a75`). Los controles usan `#2f6db3`.
 - Los cambios de puesto van en texto (▲▼), nunca en color.
-- La única excepción a los azules son las barras con flecha de Por país (rojo → verde hacia el lado bueno), que
+- Una excepción a los azules son las barras con flecha de Por país (rojo → verde hacia el lado bueno), que
   siempre llevan las palabras «mejor» y «peor».
+- La otra: la simulación sin guardar siempre se ve en amarillo (su opción en los selectores, el botón de la cabecera y la
+  etiqueta de Simulación): avisa que esos pesos no están guardados en ningún Excel.
+- Dos palabras, nunca otras: **escenario** es un Excel guardado y **simulación sin guardar** son los pesos movidos
+  que aún no se guardan.
+- Textos cortos y directos: una idea por frase, sin repetir lo que ya se ve (`A vs B`, no «Cómo cambia el ranking
+  de A a B»).
 - Cada bloque de contenido es una tarjeta con borde y título en negrilla.
 - Lo que los widgets no hacen va en una plantilla Jinja2 de `2-app/templates`; las plantillas solo dibujan, los
   colores y números se calculan en Python.

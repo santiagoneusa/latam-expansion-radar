@@ -23,9 +23,10 @@ nombre de una columna del Excel.
 | **Índice** | Total × peso del país. Ordena el ranking. |
 | **Puesto** | El lugar de un país en el ranking, o en una variable, frente a los demás países con dato. |
 | **Cobertura** (datos disponibles) | Qué parte del peso total del modelo tiene dato en un país. |
-| **Escenario** | Un Excel guardado en `0-data/scenarios/`: unos datos con unos pesos. |
-| **Validado** | Un escenario aprobado, copiado a `0-data/validated/`. El más reciente se abre por defecto. |
-| **Escenario temporal** | Los pesos que se están moviendo en la pestaña Simulación y todavía no se han guardado. |
-| **Archivo seleccionado** | El Excel que usa la app en ese momento; en Configuración aparece en verde, «Seleccionado». |
+| **Escenario** | Cualquier Excel de `0-data/scenarios/`: unos datos con unos pesos. Su nombre dice qué es (`mas_peso_a_banca`…). |
+| **default** | El escenario de partida, `0-data/scenarios/default.xlsx`. La app lo abre siempre y lo muestra de primero. |
+| **Escenario base** | El escenario del que parte la simulación. Se escoge en la pestaña Simulación. |
+| **Simulación sin guardar** | Los pesos movidos en la pestaña Simulación sobre el escenario base, todavía sin guardar. No está en ningún Excel; por eso siempre se ve en amarillo. Al guardarla se vuelve un escenario. |
+| **Seleccionado** | El escenario base; en Configuración aparece en verde. |
 | **Error** | Un problema del Excel que impide usarlo. Ver [Validaciones del Excel](Excel-Validations.md). |
 | **Aviso** | Un problema del Excel que no impide usarlo, pero cambia el resultado (por ejemplo, una variable sin datos). |

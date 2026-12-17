@@ -2,13 +2,13 @@
 
 Simulador para decidir a qué países de Latinoamérica conviene expandirse. Combina variables públicas de
 macroeconomía, microeconomía, libertad económica, mercado de capitales y sistema bancario en un índice por país; deja
-mover los pesos, guardar escenarios, compararlos y marcar los aprobados como validados.
+mover los pesos, simular, guardar cada simulación como un escenario nuevo y comparar escenarios.
 
 ## Estructura
 
 ```text
 latam-expansion-radar/
-├── 0-data/     # fuentes por año, escenarios y validados
+├── 0-data/     # fuentes por año y escenarios
 ├── 1-src/      # la lógica, una clase por archivo
 ├── 2-app/      # la aplicación web (Streamlit + plantillas HTML)
 └── docs/       # la documentación

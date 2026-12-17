@@ -5,6 +5,7 @@
 4. [Hojas de salida](#4-hojas-de-salida)
 5. [Reglas del Excel](#5-reglas-del-excel)
 6. [Carpetas y nombres de archivo](#6-carpetas-y-nombres-de-archivo)
+7. [Trabajo con el Excel](#7-trabajo-con-el-excel)
 
 # 1. Definición
 
@@ -112,3 +113,23 @@ Lo que la app revisa exactamente está en [Validaciones del Excel](Excel-Validat
 Los nombres se guardan en minúscula, sin tildes ni espacios (`Escenario México` → `escenario_mexico.xlsx`) y nunca se
 sobrescribe un archivo que ya existe: el escenario del que partió una simulación queda intacto. Para reemplazar o
 borrar un escenario se hace directamente en la carpeta. Los archivos se pueden abrir con Excel directamente desde su carpeta.
+
+# 7. Trabajo con el Excel
+
+| Para… | Se hace así |
+|---|---|
+| Cambiar un dato | Se abre el Excel desde `0-data/scenarios/`, se edita y se guarda. La app lo vuelve a leer y a revisar sola, porque nota que el archivo cambió. |
+| Agregar una variable | Una fila en `variables` (con su `DIMENSION_ID`, `PESO` y `DIRECCION`) y sus filas en `mediciones`, una por país y año. |
+| Agregar un país | Una fila en `paises` con su código ISO de 3 letras y sus filas en `mediciones`. Para verse en el mapa, el país debe estar en el GeoJSON. |
+| Agregar un año | Filas nuevas en `mediciones` con ese `AÑO`; aparece solo en el selector de año. |
+| Sacar algo del índice sin borrarlo | `PESO` en 0: un país con 0 queda fuera del ranking, y una dimensión o variable con 0 no cuenta. |
+| Cambiar el escenario de partida | Se reemplaza `default.xlsx` en la carpeta por el Excel que se quiera, con ese mismo nombre. |
+| Guardar una simulación | Desde Simulación: crea un Excel nuevo con los pesos movidos y no toca el escenario base. |
+| Cargar un Excel hecho fuera de la carpeta | Desde Configuración: se revisa antes de guardarlo y, si tiene errores, no se guarda. |
+
+Tres cosas que conviene saber:
+
+- Las hojas `radar` y `configuracion` son solo un informe. Si se editan a mano, la app no las tiene en cuenta.
+- Mientras un Excel está abierto, Excel crea al lado un archivo `~$<nombre>.xlsx`. La app lo ignora.
+- Un Excel con errores no se usa: la app muestra la lista de errores (ver [Validaciones del Excel](Excel-Validations.md))
+  y deja escoger otro escenario.

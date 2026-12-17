@@ -4,7 +4,8 @@
 3. [Python](#3-python)
 4. [Interfaz](#4-interfaz)
 5. [Revisión del código](#5-revisión-del-código)
-6. [Documentación](#6-documentación)
+6. [Commits](#6-commits)
+7. [Documentación](#7-documentación)
 
 # 1. Definición
 
@@ -25,15 +26,67 @@ están en `.claude/rules/project-structure.md` y `.claude/rules/python.md`.
 
 # 3. Python
 
-- `from __future__ import annotations`, tipos en las firmas, comillas dobles, líneas de hasta 120 caracteres.
-- Métodos estáticos y constantes con nombre.
-- El docstring de una clase dice de qué se encarga y por qué; los comentarios son una línea corta que dice qué o por
-  qué, nunca repiten el código.
+El código lo leen personas que no programan todos los días: se escribe sencillo, con aire y con el estilo de
+densurbam3. Lo formatea black (líneas de hasta 120 caracteres) y lo revisa flake8.
+
+**Archivos y clases**
+
+- Una clase por archivo, con métodos estáticos. `1-src` no tiene subcarpetas: las clases se importan por su nombre
+  (`from ExcelDataManager import ExcelDataManager`).
+- Las constantes van en MAYÚSCULA al comienzo de la clase, agrupadas con una línea en blanco. No hay constantes sueltas
+  en el módulo, salvo las claves de sesión de `app.py`, que no tiene clase.
+- Los imports van en tres bloques separados por una línea en blanco: librerías, clases de `1-src` y, en la app,
+  `components` y `views`.
+
+**Dentro de una función**
+
+- Una línea en blanco entre bloques. Una función larga marca sus bloques con un comentario corto, como en densurbam3
+  (`# map`, `# ranking`, `# calculate`).
+- Las listas y diccionarios se arman con un ciclo `for`. Una comprensión solo para algo de una línea y sin condición.
+- `if` / `else` y retornos tempranos en vez de condicionales anidados en una sola línea.
+- Los resultados intermedios llevan nombre (`scores`, `ranking`) en vez de encadenar muchas operaciones de pandas.
+
+```python
+# así no
+missing = [column for column in columns if column not in sheet.columns]
+
+# así sí
+missing = []
+for column in columns:
+    if column not in sheet.columns:
+        missing.append(column)
+```
+
+```python
+# así no
+return steps.map(lambda step: "" if pd.isna(step) else "=" if step == 0 else f"▲ {step}" if step > 0 else f"▼ {-step}")
+
+# así sí
+if pd.isna(step):
+    return ""
+if step == 0:
+    return "="
+if step > 0:
+    return f"▲ {step}"
+
+return f"▼ {-step}"
+```
+
+**Comentarios**
+
+- Una clase tiene un docstring de una línea que dice para qué sirve. Los métodos no llevan docstring: su nombre lo dice.
+- Un comentario solo explica un porqué que el código no muestra (una regla del negocio, una particularidad de
+  Streamlit). Nunca repite el código.
+
+**Otras reglas**
+
 - Rutas con `pathlib`, armadas desde `FileManager.DATA_ROOT`; nunca absolutas. Sin `print` ni `logging`.
 - Los errores que el equipo puede corregir (un Excel, un nombre de archivo) se devuelven con un mensaje en español y
   la app los muestra.
 - Las vistas son delgadas: llaman a las clases de `1-src` y dibujan; ninguna fórmula ni manejo de archivos dentro de
   una vista.
+- En Streamlit, el valor de un widget se cambia asignando su clave antes de dibujarlo, nunca borrándola. Lo que debe
+  sobrevivir al cambio de pestaña vive en claves propias de la sesión, no en la del widget.
 - Para validar un cambio se abre la app y se revisa un país a mano (por ejemplo, México: índice 67.71 con
   `scenarios/default.xlsx`).
 
@@ -56,10 +109,10 @@ están en `.claude/rules/project-structure.md` y `.claude/rules/python.md`.
 
 # 5. Revisión del código
 
-Antes de guardar un cambio:
+Antes de guardar un cambio, formatear y revisar:
 
 ```powershell
-uv run black --check .
+uv run black .
 ```
 
 ```powershell
@@ -68,7 +121,15 @@ uv run flake8 .
 
 Si una dependencia cambió, regenerar `requirements.txt` (ver [Entorno de desarrollo](Dev-Environment.md)).
 
-# 6. Documentación
+# 6. Commits
+
+- Commits pequeños a medida que avanza el trabajo, cada uno con un solo tema; nunca un commit grande al final.
+- El mensaje empieza con su tipo y sigue en español: `feat:` algo nuevo, `fix:` una corrección, `refactor:` el
+  código cambia pero el resultado no, `style:` textos o formato, `docs:` documentación, `build:` dependencias y
+  herramientas.
+- Si el porqué no es obvio, va en el cuerpo del mensaje (por ejemplo, qué fallaba y por qué).
+
+# 7. Documentación
 
 Un cambio en una ruta, una hoja, una columna o la fórmula actualiza en el mismo cambio la página que le corresponde:
 

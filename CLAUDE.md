@@ -55,7 +55,7 @@ uv run python -c "from FileManager import FileManager as F; from ExcelDataManage
   `VariablesPanel.SIMULATION`). Ranking/Por variable/Por país pick the shown one, the simulation first and yellow while
   it exists; picking another file keeps the simulation, and with no simulation it becomes the new base. Simulación
   picks the base (changing it starts a new simulation). `VariablesPanel.current` keeps the weights in
-  `st.session_state` (sliders are set by assigning their keys, never by deleting them); only `SimulationView` draws the
+  `st.session_state`, the one source of truth: each slider writes to it through `on_change` and is drawn from it, because a hidden slider keeps a stale value in the session; only `SimulationView` draws the
   sliders and the save form. `CompareView` draws its own scenario and year per side, offers the simulation only while
   it differs from the base, and names maps and columns after each side. `ConfigView` changes the base through
   `st.session_state["requested_file"]` + `st.rerun()`, because the header is drawn before it.

@@ -35,7 +35,8 @@ latam-expansion-radar/
 - One blue family for data and interface. In data, paler is less attractive and deeper blue more attractive
   (`#f3f7fc` → `#7eaad8` → `#2f6db3` → `#0b3a75`); controls use `#2f6db3`. Maps and the ranking bars stretch the scale
   between the lowest and highest score shown (Comparar shares one range for both maps); plotly bars, heatmap and
-  progress columns use the fixed 0-100 scale. Rank changes are text (▲▼), never color.
+  progress columns use the fixed 0-100 scale. Rank changes are text (▲▼), never color. The one exception is the gauge
+  of Por país (`ChartUtil.GAUGE`, red → green toward the good end), which always carries the words mejor/peor too.
 - Layout (densurbam3): tabs centered on top (`st.navigation`), then a header row with the view title and the selectors
   (file, year, a primary button to Simulación); each block of content is a bordered card with a bold title. The
   weights have their own tab, Simulación (like densurbam3's Simulaciones), so the other tabs show only results; unsaved
@@ -46,7 +47,18 @@ latam-expansion-radar/
 - `2-app/static` is served at `/app/static` (`server.enableStaticServing`); `latam.geojson` holds the borders.
 - Palette in `components/ChartUtil.py`, theme in `.streamlit/config.toml`.
 
-## READMEs
+## Documentation
 
-The root `README.md` is the map (zones, install, run, views). `0-data/README.md` owns the workbook contract and the
-scenario flow; `METHODOLOGY.md` (Spanish) owns the formula, the weight shares, the simulation and the limits. A change to a path, a sheet, a column or the formula updates them in the same change.
+`docs/` follows the densurbam3 wiki: one Spanish page per topic, English file names (`Excel-Structure.md`), and every
+page starts with a table of contents, then `# 1. Definición` and numbered sections. `docs/README.md` is the index
+(like the wiki's `_Sidebar.md`), grouped as Primeros pasos, Instalación, Desarrollo, Datos y formatos, Cálculo. The
+root `README.md` only has the zones, a quick start and links; `0-data/README.md` only links to the data pages.
+
+| Change | Page to update in the same change |
+|---|---|
+| Sheet, column or workbook rule | `Excel-Structure.md`, `Excel-Validations.md` (keep the VG/VE/VM/AV codes in step with `ExcelValidator`) |
+| Formula or weights | `Calculation-Method.md` |
+| A tab or the header | `User-Guide.md` |
+| Folders or classes | `App-Architecture.md` |
+| Dependencies or install | `Dev-Environment.md` |
+| Sources of a year | `Data-Sources.md` |

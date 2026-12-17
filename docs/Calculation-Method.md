@@ -1,24 +1,36 @@
-# Cómo se calcula el radar
+# Tabla de contenido
+1. [Definición](#1-definición)
+2. [Paso a paso](#2-paso-a-paso)
+   - [2.1 El dato de cada país](#21-el-dato-de-cada-país)
+   - [2.2 Normalizar a 0-100](#22-normalizar-a-0-100-min-max)
+   - [2.3 Puntaje de cada dimensión](#23-puntaje-de-cada-dimensión)
+   - [2.4 Puntaje total](#24-puntaje-total)
+   - [2.5 Índice y ranking](#25-índice-y-ranking)
+3. [Cómo se combinan los pesos](#3-cómo-se-combinan-los-pesos)
+4. [La simulación](#4-la-simulación)
+5. [Datos que faltan](#5-datos-que-faltan)
+6. [Límites del método](#6-límites-del-método)
+
+# 1. Definición
 
 Este documento explica, paso a paso, cómo el radar convierte los datos del Excel en un ranking, qué hace la
 simulación con los pesos y qué tan confiable es comparar países así. El código está en `1-src/RadarIndex.py` y
 `1-src/ScenarioManager.py`. Los números de ejemplo salen de `0-data/validated/default.xlsx`, con el último año
-disponible.
-
-## En una frase
+disponible. Los términos están en el [Glosario](Glossary.md) y las hojas y columnas en
+[Estructura del Excel](Excel-Structure.md).
 
 Cada variable se pone en una escala de 0 a 100 frente a los demás países. Después se promedia con pesos dentro de su
 dimensión, las dimensiones se promedian con pesos para dar un total, y el total se multiplica por el peso del país.
 Todos los pesos van de 0 a 1.
 
-## Paso a paso
+# 2. Paso a paso
 
-### 1. El dato de cada país
+## 2.1 El dato de cada país
 
 Para cada país y variable se toma el valor más reciente de `mediciones`, hasta el año elegido arriba en la app
 («Último disponible» toma el más reciente que haya).
 
-### 2. Normalizar a 0-100 (min-max)
+## 2.2 Normalizar a 0-100 (min-max)
 
 Las variables vienen en unidades distintas (dólares, %, puntos), así que se llevan a la misma escala:
 
@@ -35,7 +47,7 @@ de referencia. Si en la variable es mejor un valor bajo (`DIRECCION = -1`), el p
 El puntaje dice dónde queda un país **entre los demás**, no si el valor es bueno o malo en absoluto: 100 es el mejor del
 grupo y 0 el peor.
 
-### 3. Puntaje de cada dimensión
+## 2.3 Puntaje de cada dimensión
 
 Es el promedio ponderado de los puntajes de sus variables, con el `PESO` de cada variable:
 
@@ -54,7 +66,7 @@ dimensión = Σ (peso de la variable × puntaje) / Σ (pesos de las variables co
 > | Margen de interés neto (%) | 27.7 | 0.15 | 4.15 |
 > | **Total** | | **1.00** | **62.4** |
 
-### 4. Puntaje total
+## 2.4 Puntaje total
 
 Es el promedio ponderado de las dimensiones, con el `PESO` de cada dimensión:
 
@@ -65,7 +77,7 @@ total = Σ (peso de la dimensión × puntaje de la dimensión) / Σ (pesos de la
 > **Ejemplo.** México: Macroeconomía 65.4 × 0.25 + Microeconomía 62.1 × 0.15 + Libertad económica 76.2 × 0.20 +
 > Mercado de capitales 74.6 × 0.15 + Sistema bancario 62.4 × 0.25 = **67.7**.
 
-### 5. Índice y ranking
+## 2.5 Índice y ranking
 
 ```text
 índice = total × peso del país
@@ -75,9 +87,9 @@ El `PESO` del país va de 0 a 1: con 1 el país compite con todo su puntaje; con
 ranking, como Colombia, que es el país de origen. El ranking ordena por índice, y los países empatados comparten
 puesto.
 
-## ¿Se multiplican todos los pesos?
+# 3. Cómo se combinan los pesos
 
-No como «peso del país × peso de la dimensión × peso de la variable × puntaje» con los valores tal cual. Los
+¿Se multiplican todos los pesos? No como «peso del país × peso de la dimensión × peso de la variable × puntaje» con los valores tal cual. Los
 pesos de las dimensiones y de las variables se usan como **proporciones**: cada uno se divide entre la suma de su
 nivel. Por eso el peso real de una variable en el total es:
 
@@ -98,7 +110,7 @@ Consecuencias:
   mismo si tienen el mismo peso; las variables de la primera valen más cada una.
 - **Subir el peso de una variable solo le quita peso a las variables de su misma dimensión**, no a las de otras.
 
-## Qué pasa en la simulación
+# 4. La simulación
 
 La pestaña Simulación cambia los pesos de una copia de las tablas (`ScenarioManager.apply_weights`) y vuelve a correr
 todo el cálculo con ella. El Excel no se toca hasta que se guarda como escenario.
@@ -112,7 +124,7 @@ proporción baja porque la suma creció.
 
 Con el peso de los países no hay balanceo: cada país se multiplica por la suya, sin mirar la de los demás.
 
-## Datos que faltan
+# 5. Datos que faltan
 
 Si un país no tiene dato en una variable, esa variable no cuenta para él: los promedios se hacen solo con los pesos
 de lo que sí tiene. Así un dato faltante no lo hunde a 0.
@@ -130,9 +142,9 @@ Si todos los países tienen el mismo valor en una variable (o solo uno tiene dat
 (divide por cero) y hoy esa variable queda como si faltara para todos. Es una decisión pendiente en
 `RadarIndex.normalize`.
 
-## ¿Es una buena forma de comparar países?
+# 6. Límites del método
 
-Sí, para **filtrar y priorizar**. Es el método estándar de los índices compuestos (normalizar, ponderar y agregar,
+¿Es una buena forma de comparar países? Sí, para **filtrar y priorizar**. Es el método estándar de los índices compuestos (normalizar, ponderar y agregar,
 como en el manual de la OCDE y el JRC de la Comisión Europea), y tiene tres ventajas claras: es transparente, se puede
 revisar a mano y los supuestos (los pesos) quedan a la vista y se pueden discutir. No sirve para decir cuánto mejor es
 un país que otro en términos absolutos, ni reemplaza el análisis de cada mercado.
@@ -161,6 +173,9 @@ Tiene límites que conviene conocer, ordenados de más a menos importantes con l
 7. **Los pesos son subjetivos.** No hay pesos correctos. Lo que da confianza es que el ranking no cambie mucho al
    moverlos: si los primeros puestos se mantienen con pesos razonables distintos (pestaña Comparar), la conclusión es
    sólida. Si cambian con un ajuste pequeño, los países están prácticamente empatados.
+
+En la pestaña Por país, las fortalezas y debilidades ya se eligen y se dibujan por **puesto**, no por puntaje, para que
+este efecto no las deforme: con el puntaje, México mostraba «Riesgo país 99» siendo 10.º de 17.
 
 En resumen: el método es correcto y estándar para un ranking de priorización. El punto más urgente con los datos
 actuales es el 1 (valores extremos). Los demás se manejan bien con criterio: mirar la cobertura, probar varios pesos

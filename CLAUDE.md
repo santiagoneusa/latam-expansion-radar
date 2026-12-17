@@ -10,7 +10,7 @@ small and plain. The pattern follows densurbam3, another project of the user: cl
 
 | Topic | Rule |
 |---|---|
-| Zones, data contract, naming, visual identity, READMEs | `.claude/rules/project-structure.md` |
+| Zones, data contract, naming, visual identity, documentation (`docs/`) | `.claude/rules/project-structure.md` |
 | Python style | `.claude/rules/python.md` |
 
 Out of scope: tests of any kind, seed or fixture files in the repo, ETL from `0-data/sources`.
@@ -37,13 +37,14 @@ uv run python -c "from FileManager import FileManager as F; from ExcelDataManage
 - `0-data/validated/` and `0-data/scenarios/` hold workbooks; `FileManager.default_file()` is the most recent
   validated one. `sources/<year>/` holds that year's raw downloads and its own `fuentes.xlsx` (sources can change
   between years); the app never reads it.
-- Load: `ExcelDataManager.read_sheets` → `ExcelValidator.validate` (list of Spanish errors) → `ExcelDataManager.to_tables`
+- Load: `ExcelDataManager.read_sheets` → `ExcelValidator.validate` (list of Spanish errors; an unreadable file is an
+  error too) and `ExcelValidator.warnings` (missing data that does not block) → `ExcelDataManager.to_tables`
   (Spanish sheets/columns renamed to `countries`, `dimensions`, `variables`, `measurements`). `app.py` caches this by
   path + mtime.
 - Calculate: `ScenarioManager.apply_weights(tables, weights)` with the slider overrides
   (`{"countries"|"dimensions"|"variables": {id: weight}}`), then `RadarIndex.calculate(tables, year)` → `variable_scores`,
   `dimension_scores`, `ranking` (min-max 0-100 with `direction`, weighted means renormalized over present values,
-  `index = total × country weight`, every weight 0-1, country weight 0 = out of the ranking; explained for the team in `METHODOLOGY.md`).
+  `index = total × country weight`, every weight 0-1, country weight 0 = out of the ranking; explained for the team in `docs/Calculation-Method.md`).
 - Save: `ScenarioManager.build` writes the four input sheets with the scenario weights plus `radar` and `configuracion`
   (report only, never read back) → `FileManager.save(SCENARIOS, …)`. `FileManager.promote` copies a scenario to validated.
 - `2-app/app.py` runs `st.navigation` (top, centered by `app.css`) with one page function per view, draws the header

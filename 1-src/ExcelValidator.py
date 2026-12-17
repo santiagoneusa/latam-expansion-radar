@@ -7,7 +7,11 @@ from ExcelDataManager import ExcelDataManager
 
 class ExcelValidator:
     """Checks a workbook before the app uses or saves it. Returns every problem at once, in Spanish, so the team can fix
-    the file in one pass; an empty list means the workbook is valid."""
+    the file in one pass; an empty list means the workbook is valid.
+
+    Errors block the workbook (wrong shape, or a ranking that cannot exist). Warnings do not: they name the data that is
+    missing, because the formula would otherwise spread its weight over the rest without saying so.
+    """
 
     @staticmethod
     def structure_errors(sheets: dict[str, pd.DataFrame]) -> list[str]:
@@ -47,6 +51,11 @@ class ExcelValidator:
             if not table["weight"].between(0, 1).all():
                 errors.append(f"En '{sheet}' la columna PESO debe tener un número de 0 a 1 en cada fila.")
 
+        if not (dimensions["weight"] > 0).any():
+            errors.append("En 'dimensiones' todos los PESO son 0: el índice no se puede calcular.")
+        if not (countries["weight"] > 0).any():
+            errors.append("En 'paises' todos los PESO son 0: ningún país queda en el ranking.")
+
         if not variables["direction"].isin([1, -1]).all():
             errors.append("En 'variables' la DIRECCION debe ser 1 (mayor es mejor) o -1 (menor es mejor).")
 
@@ -73,6 +82,42 @@ class ExcelValidator:
         if repeated:
             errors.append(f"En 'mediciones' hay {repeated} filas repetidas para el mismo país, variable y año.")
         return errors
+
+    @staticmethod
+    def warnings(tables: dict[str, pd.DataFrame]) -> list[str]:
+        countries, dimensions = tables["countries"], tables["dimensions"]
+        variables, measurements = tables["variables"], tables["measurements"]
+        names = {
+            "dimension": dimensions.set_index("dimension_id")["dimension_name"],
+            "variable": variables.set_index("variable_id")["variable_name"],
+            "country": countries.set_index("country_id")["country_name"],
+        }
+        warnings = []
+
+        empty = dimensions.loc[~dimensions["dimension_id"].isin(variables["dimension_id"]), "dimension_id"]
+        if not empty.empty:
+            warnings.append(
+                f"Dimensiones sin variables (su peso pasa a las demás): {', '.join(names['dimension'][empty])}."
+            )
+        weighted = variables[variables["weight"] > 0]["dimension_id"]
+        unweighted = dimensions.loc[
+            dimensions["dimension_id"].isin(variables["dimension_id"]) & ~dimensions["dimension_id"].isin(weighted),
+            "dimension_id",
+        ]
+        if not unweighted.empty:
+            warnings.append(
+                f"Dimensiones con todas sus variables en peso 0 (no cuentan): {', '.join(names['dimension'][unweighted])}."
+            )
+        unmeasured = variables.loc[~variables["variable_id"].isin(measurements["variable_id"]), "variable_id"]
+        if not unmeasured.empty:
+            warnings.append(f"Variables sin ninguna medición (no cuentan): {', '.join(names['variable'][unmeasured])}.")
+        competing = countries[countries["weight"] > 0]
+        missing = competing.loc[~competing["country_id"].isin(measurements["country_id"]), "country_id"]
+        if not missing.empty:
+            warnings.append(
+                f"Países sin ninguna medición (quedan fuera del ranking): {', '.join(names['country'][missing])}."
+            )
+        return warnings
 
     @staticmethod
     def validate(sheets: dict[str, pd.DataFrame]) -> list[str]:

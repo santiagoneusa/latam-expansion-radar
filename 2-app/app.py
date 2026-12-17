@@ -30,20 +30,26 @@ context: dict = {}
 
 
 @st.cache_data
-def load_workbook(path: str, modified: float) -> tuple[dict[str, pd.DataFrame] | None, list[str]]:
-    # the modification time is part of the cache key, so a saved workbook is read again
-    sheets = ExcelDataManager.read_sheets(path)
+def load_workbook(path: str, modified: float) -> tuple[dict[str, pd.DataFrame] | None, list[str], list[str]]:
+    # the modification time is part of the cache key, so a workbook edited outside the app is read and checked again
+    try:
+        sheets = ExcelDataManager.read_sheets(path)
+    except Exception:
+        return None, ["El archivo no se pudo leer como Excel (.xlsx): puede estar dañado o no ser un Excel."], []
     errors = ExcelValidator.validate(sheets)
-    return (None, errors) if errors else (ExcelDataManager.to_tables(sheets), [])
+    if errors:
+        return None, errors, []
+    tables = ExcelDataManager.to_tables(sheets)
+    return tables, [], ExcelValidator.warnings(tables)
 
 
 def calculate(path: Path, year: int | None, weights: dict | None = None) -> dict[str, pd.DataFrame] | None:
-    tables, errors = load_workbook(str(path), path.stat().st_mtime)
+    tables, errors, _ = load_workbook(str(path), path.stat().st_mtime)
     return None if errors else RadarIndex.calculate(ScenarioManager.apply_weights(tables, weights), year)
 
 
 def file_years(path: Path) -> list[int]:
-    tables, errors = load_workbook(str(path), path.stat().st_mtime)
+    tables, errors, _ = load_workbook(str(path), path.stat().st_mtime)
     return [] if errors else sorted(tables["measurements"]["year"].unique().tolist(), reverse=True)
 
 
@@ -51,24 +57,21 @@ def active_file(files: list[Path]) -> Path:
     # kept apart from the picker widget, so it survives the tabs that do not draw the picker (Comparar)
     paths = [str(path) for path in files]
     requested = st.session_state.pop(ConfigView.REQUESTED_FILE_KEY, None)
+    picked = st.session_state.get(FILE_PICKER_KEY)
     if requested in paths:
         st.session_state[ACTIVE_FILE_KEY] = requested
-        st.session_state.pop(FILE_PICKER_KEY, None)
+    elif picked in paths:
+        st.session_state[ACTIVE_FILE_KEY] = picked
     if st.session_state.get(ACTIVE_FILE_KEY) not in paths:
         st.session_state[ACTIVE_FILE_KEY] = str(FileManager.default_file())
+    # a widget value is changed by assigning it before the widget is drawn, never by deleting it
+    st.session_state[FILE_PICKER_KEY] = st.session_state[ACTIVE_FILE_KEY]
     return Path(st.session_state[ACTIVE_FILE_KEY])
 
 
-def pick_file(files: list[Path], active: Path) -> Path:
+def pick_file(files: list[Path]) -> Path:
     paths = [str(path) for path in files]
-    chosen = st.selectbox(
-        "Archivo",
-        paths,
-        index=paths.index(str(active)),
-        key=FILE_PICKER_KEY,
-        format_func=lambda item: FileManager.label(Path(item)),
-    )
-    st.session_state[ACTIVE_FILE_KEY] = chosen
+    chosen = st.selectbox("Archivo", paths, key=FILE_PICKER_KEY, format_func=lambda item: FileManager.label(Path(item)))
     return Path(chosen)
 
 
@@ -135,6 +138,12 @@ def main() -> None:
     )
     files = FileManager.list_files(FileManager.VALIDATED) + FileManager.list_files(FileManager.SCENARIOS)
     context.update(files=files)
+    if not files:
+        st.markdown(f"## {page.title}")
+        st.warning("No hay ningún Excel en Validados ni en Escenarios. Carga uno en Configuración.")
+        if page.title == "Configuración":
+            ConfigView.render(Path())
+        return
 
     # header like densurbam3: title on the left, the selectors of every view in one row on the right
     title, file_column, year_column, status_column = st.columns([2.2, 1.6, 1, 1.4], vertical_alignment="bottom")
@@ -144,13 +153,13 @@ def main() -> None:
     workbook = active_file(files)
     if not own_selectors:
         with file_column:
-            workbook = pick_file(files, workbook)
+            workbook = pick_file(files)
     context.update(workbook=workbook)
     if page.title == "Configuración":
         page.run()
         return
 
-    tables, errors = load_workbook(str(workbook), workbook.stat().st_mtime)
+    tables, errors, warnings = load_workbook(str(workbook), workbook.stat().st_mtime)
     if errors:
         st.error(f"{workbook.name} no se puede usar:\n- " + "\n- ".join(errors))
         st.info("Abre otro archivo arriba o corrígelo y cárgalo de nuevo en Configuración.")
@@ -172,7 +181,14 @@ def main() -> None:
     ):
         st.switch_page(simulation)
 
+    if warnings:
+        st.warning(f"**Faltan datos en {FileManager.label(workbook)}.**\n- " + "\n- ".join(warnings))
+
     result = RadarIndex.calculate(ScenarioManager.apply_weights(tables, weights), year)
+    if result["ranking"]["index"].isna().all():
+        st.warning(
+            "Con estos pesos ningún país queda en el ranking: sube el peso de alguna dimensión o país en Simulación."
+        )
     context.update(
         tables=tables,
         year=year,

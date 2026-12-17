@@ -1,0 +1,9 @@
+<div class="lr-cards">
+  {% for card in cards %}
+  <div class="lr-card">
+    <div class="lr-card-label">{{ card.label }}</div>
+    <div class="lr-card-value">{{ card.value }}</div>
+    <div class="lr-card-note">{{ card.note }}</div>
+  </div>
+  {% endfor %}
+</div>

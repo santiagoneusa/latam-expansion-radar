@@ -1,0 +1,13 @@
+# Environment
+.venv/
+__pycache__/
+.ruff_cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Excel lock files created while a workbook is open
+~$*.xlsx

@@ -1,0 +1,11 @@
+<ol class="lr-ranking" aria-label="Ranking de países">
+  {% for row in rows %}
+  <li>
+    <span class="position">{{ row.position }}</span>
+    <span class="name" title="{{ row.name }}">{{ row.name }}</span>
+    <span class="bar"><i style="width: {{ row.width }}%; background: {{ row.color }}"></i></span>
+    <span class="value">{{ row.index }}</span>
+    <span class="change" title="Puestos frente a los pesos del archivo">{{ row.change }}</span>
+  </li>
+  {% endfor %}
+</ol>

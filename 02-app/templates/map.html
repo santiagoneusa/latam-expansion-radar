@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    html, body { margin: 0; height: 100%; background: #ffffff; }
+    body { font-family: "Source Sans 3", "Source Sans", "Segoe UI", sans-serif; color: {{ colors.text }}; }
+    #map { position: absolute; inset: 0; background: #ffffff; }
+    .leaflet-container { font-family: inherit; }
+    .lr-label { background: none; border: none; box-shadow: none; padding: 0; font-size: 12px; font-weight: 700; }
+    .lr-label::before { display: none; }
+    .lr-hover { border: none; border-radius: 8px; box-shadow: 0 4px 14px rgba(15, 35, 70, .14); font-size: 13px; }
+    .lr-legend { background: #ffffff; padding: 8px 12px; border-radius: 10px; font-size: 12px;
+                 color: {{ colors.soft_text }}; box-shadow: 0 1px 6px rgba(15, 35, 70, .10); }
+    .lr-legend .title { font-weight: 600; color: {{ colors.text }}; margin-bottom: 4px; }
+    .lr-legend .bar { width: 190px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, {{ legend.gradient }}); }
+    .lr-legend .ends { display: flex; justify-content: space-between; margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div id="map" role="img" aria-label="{{ legend.title }} por país"></div>
+<script>
+  const DATA = {{ data | tojson }};
+  const map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
+  map.attributionControl.setPrefix(false);
+  map.attributionControl.addAttribution("Fronteras: Natural Earth");
+
+  // countries outside the radar are drawn as quiet context, without tooltip
+  const style = (feature) => {
+    const country = DATA.countries[feature.properties.id];
+    return {
+      fillColor: country ? country.color : DATA.context,
+      fillOpacity: 1,
+      color: "#ffffff",
+      weight: 1,
+    };
+  };
+
+  fetch(DATA.geometry_url).then((response) => response.json()).then((geometry) => {
+    const layer = L.geoJSON(geometry, {
+      style,
+      interactive: true,
+      onEachFeature: (feature, shape) => {
+        const country = DATA.countries[feature.properties.id];
+        if (!country) return;
+        shape.bindTooltip(`<b>${country.name}</b><br>${country.hover}`, { sticky: true, className: "lr-hover" });
+        shape.on("mouseover", () => shape.setStyle({ weight: 2.5, color: DATA.outline }));
+        shape.on("mouseout", () => layer.resetStyle(shape));
+        if (country.label) {
+          L.tooltip({ permanent: true, direction: "center", className: "lr-label", interactive: false })
+            .setLatLng(feature.properties.label)
+            .setContent(`<span style="color:${country.label_color}">${country.label}</span>`)
+            .addTo(map);
+        }
+      },
+    }).addTo(map);
+    const radar = layer.getLayers().filter((shape) => DATA.countries[shape.feature.properties.id]);
+    map.fitBounds(L.featureGroup(radar).getBounds(), { padding: [8, 8] });
+  });
+
+  const legend = L.control({ position: "bottomleft" });
+  legend.onAdd = () => {
+    const box = L.DomUtil.create("div", "lr-legend");
+    box.innerHTML = `
+      <div class="title">{{ legend.title }}</div>
+      <div class="bar"></div>
+      <div class="ends"><span>{{ legend.low }}</span><span>{{ legend.high }}</span></div>`;
+    return box;
+  };
+  legend.addTo(map);
+</script>
+</body>
+</html>

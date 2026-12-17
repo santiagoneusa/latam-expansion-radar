@@ -1,0 +1,23 @@
+/* classes of the Jinja2 templates (02-app/templates); colors follow components/ChartUtil.py */
+
+.lr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.lr-card { background: #ffffff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 14px 18px; }
+.lr-card-label { font-size: 0.78rem; letter-spacing: .04em; text-transform: uppercase; color: #5b6577; }
+.lr-card-value { font-family: "Archivo", sans-serif; font-size: 1.55rem; font-weight: 700; color: #1b2433;
+                 line-height: 1.25; margin-top: 2px; }
+.lr-card-note { font-size: 0.85rem; color: #5b6577; }
+
+.lr-ranking { list-style: none; margin: 0; padding: 0; }
+/* the name keeps at least 6.5rem; the bar gives up its width first in a narrow column */
+.lr-ranking li { display: grid; grid-template-columns: 1.6rem minmax(6.5rem, 1fr) minmax(1.5rem, 4.5rem) 2.6rem 2.2rem;
+                 align-items: center; gap: 10px; padding: 7px 2px; border-bottom: 1px solid #eef1f5; font-size: 0.93rem; }
+.lr-ranking li:last-child { border-bottom: none; }
+.lr-ranking .position { font-weight: 700; color: #5b6577; text-align: right; }
+.lr-ranking .name { color: #1b2433; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lr-ranking .bar { height: 6px; border-radius: 3px; background: #eef1f5; overflow: hidden; }
+.lr-ranking .bar i { display: block; height: 100%; border-radius: 3px; }
+.lr-ranking .value { font-variant-numeric: tabular-nums; text-align: right; color: #1b2433; }
+.lr-ranking .change { font-size: 0.82rem; color: #5b6577; text-align: right; }
+
+/* the tabs of st.navigation centered in the top bar */
+[data-testid="stTopNav"] { justify-content: center; }

@@ -1,0 +1,41 @@
+[project]
+name = "latam-expansion-radar"
+version = "0.1.0"
+description = "Simulador de expansión en Latinoamérica: ranking de países por dimensiones y variables públicas"
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2>=3.1.6",
+    "openpyxl",
+    "pandas",
+    "plotly",
+    "streamlit",
+]
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+
+# pyflakes, errors and import order; naming rules stay off because the project names files after their class
+# (FileManager.py, RankingView.py)
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "components",
+    "views",
+    "ExcelDataManager",
+    "ExcelValidator",
+    "FileManager",
+    "RadarIndex",
+    "ScenarioManager",
+]
+
+# app.py puts 01-src on the path before importing its classes
+[tool.ruff.lint.per-file-ignores]
+"02-app/app.py" = ["E402"]

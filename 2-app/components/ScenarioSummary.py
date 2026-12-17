@@ -14,11 +14,11 @@ class ScenarioSummary:
         before = ranking["country_id"].map(baseline.set_index("country_id")["position"])
         steps = (before - ranking["position"]).dropna()
         if steps.empty or steps.abs().max() == 0:
-            return "Sin cambios", "frente a los pesos del archivo"
+            return "Sin cambios", "frente al escenario"
         mover = steps.abs().idxmax()
         step = int(steps[mover])
         arrow = f"▲ {step}" if step > 0 else f"▼ {-step}"
-        return ranking.loc[mover, "country_name"], f"{arrow} puestos frente a los pesos del archivo"
+        return ranking.loc[mover, "country_name"], f"{arrow} puestos frente al escenario"
 
     @staticmethod
     def render(result: dict, baseline: dict) -> None:
@@ -36,7 +36,7 @@ class ScenarioSummary:
             {
                 "label": "Países en el ranking",
                 "value": f"{len(ranked)} de {len(ranking)}",
-                "note": f"datos disponibles: {ranked['coverage'].mean():.0f}% en promedio",
+                "note": f"{ranked['coverage'].mean():.0f}% de datos en promedio",
             },
         ]
         HtmlUtil.show("cards.html", cards=cards)

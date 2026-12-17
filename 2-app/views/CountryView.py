@@ -75,14 +75,14 @@ class CountryView:
                     "note": f"de {ranking['index'].notna().sum()} países" if competes else "peso 0: no compite",
                 },
                 {"label": "Índice", "value": f"{row['index']:.1f}" if competes else "—", "note": "de 0 a 100"},
-                {"label": "Datos disponibles", "value": f"{row['coverage']:.0f}%", "note": "del modelo con dato"},
+                {"label": "Datos disponibles", "value": f"{row['coverage']:.0f}%", "note": "del modelo"},
             ],
         )
 
         variables_column, side_column = st.columns([1.6, 1], gap="medium")
         with variables_column.container(border=True):
-            st.markdown(f"**{names[country_id]}: todas las variables**")
-            st.caption("Puntaje 0-100 frente a los demás países, agrupado por dimensión.")
+            st.markdown(f"**{names[country_id]}: variables**")
+            st.caption("Puntaje 0-100 frente a los demás países.")
             bars = scores.assign(
                 group=scores["dimension_name"],
                 label=scores["variable_name"],
@@ -128,7 +128,4 @@ class CountryView:
             with side_column.container(border=True):
                 st.markdown(f"**{title}**")
                 HtmlUtil.show("gauge.html", rows=rows)
-        side_column.caption(
-            "La flecha es el puesto del país entre los que tienen el dato; verde es el lado bueno y la marca blanca, "
-            "la mediana. Se eligen por puesto, no por puntaje, para que un valor extremo no las deforme."
-        )
+        side_column.caption("Flecha: puesto del país. Verde: lado bueno. Marca blanca: mediana.")

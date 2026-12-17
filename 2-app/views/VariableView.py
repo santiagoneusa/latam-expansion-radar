@@ -51,7 +51,7 @@ class VariableView:
         with map_column.container(border=True):
             st.markdown(f"**{title}**")
             st.caption(note)
-            MapUtil.render(frame, "Puntaje (0 peor · 100 mejor)", score_range=ChartUtil.SCORE_RANGE)
+            MapUtil.render(frame, "Puntaje (0 peor, 100 mejor)", score_range=ChartUtil.SCORE_RANGE)
             missing = frame.loc[frame["score"].isna(), "country_name"].tolist()
             if missing:
                 st.caption(f"Sin dato (en gris): {', '.join(missing)}.")
@@ -59,9 +59,9 @@ class VariableView:
         with bars_column.container(border=True, height=MAP_HEIGHT + 130):
             st.markdown("**De mejor a peor**")
             st.caption(
-                "La barra y el número son el puntaje 0-100."
+                "Barra y número: puntaje 0-100."
                 if variable_id == WHOLE_DIMENSION
-                else "La barra es el puntaje 0-100; el número, el valor original de la variable."
+                else "Barra: puntaje 0-100. Número: valor real."
             )
             bars = frame.dropna(subset=["score"]).sort_values("score", ascending=False)
             st.plotly_chart(ChartUtil.bar_figure(bars.assign(label=bars["country_name"])), width="stretch")

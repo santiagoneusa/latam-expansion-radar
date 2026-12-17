@@ -48,7 +48,7 @@ class RankingView:
     def dimension_summary(result: dict, ranked: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> None:
         names = tables["dimensions"].set_index("dimension_id")["dimension_name"]
         legend = " · ".join(f"**{dimension_id}** {name}" for dimension_id, name in names.items())
-        st.caption(f"Puntaje 0-100 de cada dimensión en los {TOP_RANKING} primeros. {legend}.")
+        st.caption(f"Puntaje 0-100. {legend}.")
         leaders = ranked.head(TOP_RANKING)
         scores = result["dimension_scores"]
         summary = (
@@ -70,18 +70,15 @@ class RankingView:
             st.markdown("**Mapa de atractivo**")
             labels = ranking["position"].astype("string")
             MapUtil.render(RankingView.map_frame(ranking), "Índice de atractivo", labels, score_range=score_range)
-            st.caption(
-                "Más azul, más atractivo. Los colores van del último al primero del ranking; el número es el puesto "
-                "y en gris quedan los países con peso 0."
-            )
+            st.caption("Más azul, mejor puesto. El número es el puesto; en gris, los países con peso 0.")
 
         with list_column.container(border=True, height=MAP_HEIGHT + 92):
             st.markdown(f"**Los {TOP_RANKING} primeros**")
             leaders, rest = ranked.head(TOP_RANKING), ranked.iloc[TOP_RANKING:]
             HtmlUtil.show("ranking.html", rows=RankingView.ranking_rows(leaders, baseline["ranking"], score_range))
             if not rest.empty:
-                with st.expander("Ver el resto del ranking"):
+                with st.expander("Ver el resto"):
                     HtmlUtil.show("ranking.html", rows=RankingView.ranking_rows(rest, baseline["ranking"], score_range))
 
-        with st.expander("Puntaje por dimensión de los primeros", icon=":material/grid_view:"):
+        with st.expander("Puntaje por dimensión", icon=":material/grid_view:"):
             RankingView.dimension_summary(result, ranked, tables)

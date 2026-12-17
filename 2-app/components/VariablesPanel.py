@@ -31,30 +31,40 @@ class VariablesPanel:
         }
 
     @staticmethod
+    def slider_key(table: str, item_id: str) -> str:
+        return f"{SLIDER_PREFIX}_{table}_{item_id}"
+
+    @staticmethod
     def reset(tables: dict[str, pd.DataFrame]) -> None:
-        st.session_state[WEIGHTS_KEY] = VariablesPanel.workbook_weights(tables)
-        for key in [key for key in st.session_state if str(key).startswith(SLIDER_PREFIX)]:
-            del st.session_state[key]
+        weights = VariablesPanel.workbook_weights(tables)
+        st.session_state[WEIGHTS_KEY] = weights
+        # a slider keeps the value the browser sends back unless its key is assigned; deleting the key is not enough
+        for table, values in weights.items():
+            for item_id, value in values.items():
+                st.session_state[VariablesPanel.slider_key(table, item_id)] = value
 
     @staticmethod
     def sync() -> None:
         # a moved slider is already in the session before it is drawn again; read it first so totals are current
         for table, values in st.session_state[WEIGHTS_KEY].items():
             for item_id in values:
-                key = f"{SLIDER_PREFIX}_{table}_{item_id}"
+                key = VariablesPanel.slider_key(table, item_id)
                 if key in st.session_state:
                     values[item_id] = st.session_state[key]
 
     @staticmethod
     def slider(table: str, item_id: str, label: str, help_text: str = "") -> None:
         weights = st.session_state[WEIGHTS_KEY][table]
+        key = VariablesPanel.slider_key(table, item_id)
+        # the session holds the value (a slider hidden by the search or another tab loses its own state)
+        if key not in st.session_state:
+            st.session_state[key] = weights[item_id]
         weights[item_id] = st.slider(
             label,
             min_value=0.0,
             max_value=WEIGHT_MAX,
-            value=weights[item_id],
             step=SLIDER_STEP,
-            key=f"{SLIDER_PREFIX}_{table}_{item_id}",
+            key=key,
             help=help_text or None,
         )
 

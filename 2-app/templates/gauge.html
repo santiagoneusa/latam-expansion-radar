@@ -1,0 +1,19 @@
+<div class="lr-gauges">
+  {% for row in rows %}
+  <div class="lr-gauge" role="img" aria-label="{{ row.name }}: {{ row.value }}, {{ row.rank }}">
+    <div class="head">
+      <span class="name" title="{{ row.name }}">{{ row.name }}</span>
+      <span class="value">{{ row.value }}</span>
+    </div>
+    <div class="track" style="background: linear-gradient(to right, {{ row.gradient }})">
+      <i class="median" title="Mediana del grupo"></i>
+      <b class="marker" style="left: {{ row.position }}%"></b>
+    </div>
+    <div class="ends">
+      <span>{{ row.left }}</span>
+      <span class="rank">{{ row.rank }}</span>
+      <span>{{ row.right }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>

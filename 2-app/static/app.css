@@ -19,5 +19,20 @@
 .lr-ranking .value { font-variant-numeric: tabular-nums; text-align: right; color: #1b2433; }
 .lr-ranking .change { font-size: 0.82rem; color: #5b6577; text-align: right; }
 
+/* gauge of one variable: the arrow is the place of the country among the countries with data, the green end is the
+   good one; the ends say the best and worst value in words, so the color is never the only cue */
+.lr-gauges { display: grid; gap: 16px; }
+.lr-gauge .head { display: flex; justify-content: space-between; gap: 10px; font-size: 0.9rem; margin-bottom: 9px; }
+.lr-gauge .name { color: #1b2433; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lr-gauge .value { color: #1b2433; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lr-gauge .track { position: relative; height: 8px; border-radius: 4px; }
+.lr-gauge .median { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #ffffff; }
+.lr-gauge .marker { position: absolute; top: -9px; transform: translateX(-50%); width: 0; height: 0;
+                    border-left: 7px solid transparent; border-right: 7px solid transparent;
+                    border-top: 10px solid #1b2433; }
+.lr-gauge .ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 0.78rem;
+                  color: #5b6577; font-variant-numeric: tabular-nums; }
+.lr-gauge .rank { color: #1b2433; font-weight: 600; }
+
 /* the tabs of st.navigation centered in the top bar */
 [data-testid="stTopNav"] { justify-content: center; }

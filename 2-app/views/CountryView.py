@@ -10,7 +10,41 @@ HIGHLIGHTS = 3
 
 
 class CountryView:
-    """One country across every variable: where it stands out and where it falls behind."""
+    """One country across every variable: where it stands out and where it falls behind, told by its place among the
+    countries (gauges), because a min-max score of 99 can hide a middle place when another country is extreme."""
+
+    @staticmethod
+    def number(value: float) -> str:
+        return f"{value:,.0f}" if abs(value) >= 100 else f"{value:,.2f}".rstrip("0").rstrip(".")
+
+    @staticmethod
+    def gauge_rows(country_id: str, variable_scores: pd.DataFrame, variables: pd.DataFrame) -> list[dict]:
+        # one gauge per variable of the country, from its best place among the countries to its worst
+        info = variables.set_index("variable_id")
+        rows = []
+        for variable_id, group in variable_scores.groupby("variable_id"):
+            if country_id not in set(group["country_id"]):
+                continue
+            values, value = group["value"], group.loc[group["country_id"] == country_id, "value"].iloc[0]
+            higher_better = info.loc[variable_id, "direction"] > 0
+            # the bar runs from the lowest value (left) to the highest (right); the arrow sits by place, not by value
+            below, count = (values < value).sum() + ((values == value).sum() - 1) / 2, len(values)
+            place = int((values > value).sum() if higher_better else (values < value).sum()) + 1
+            bad, middle, good = ChartUtil.GAUGE
+            low, high = CountryView.number(values.min()), CountryView.number(values.max())
+            rows.append(
+                {
+                    "name": info.loc[variable_id, "variable_name"],
+                    "value": CountryView.number(value),
+                    "position": round(below / (count - 1) * 100, 1) if count > 1 else 50,
+                    "gradient": ", ".join([bad, middle, good] if higher_better else [good, middle, bad]),
+                    "left": f"{low} {'peor' if higher_better else 'mejor'}",
+                    "right": f"{high} {'mejor' if higher_better else 'peor'}",
+                    "rank": f"{place}.º de {count}",
+                    "share": (place - 1) / (count - 1) if count > 1 else 0.5,
+                }
+            )
+        return sorted(rows, key=lambda row: row["share"])
 
     @staticmethod
     def render(result: dict, baseline: dict, tables: dict[str, pd.DataFrame]) -> None:
@@ -89,11 +123,12 @@ class CountryView:
                 width="stretch",
             )
 
-        with side_column.container(border=True):
-            best, worst = st.columns(2)
-            best.markdown("**Fortalezas**")
-            for variable in scores.nlargest(HIGHLIGHTS, "score").itertuples():
-                best.caption(f"{variable.variable_name} · {variable.score:.0f}")
-            worst.markdown("**Debilidades**")
-            for variable in scores.nsmallest(HIGHLIGHTS, "score").itertuples():
-                worst.caption(f"{variable.variable_name} · {variable.score:.0f}")
+        gauges = CountryView.gauge_rows(country_id, result["variable_scores"], tables["variables"])
+        for title, rows in [("Fortalezas", gauges[:HIGHLIGHTS]), ("Debilidades", gauges[::-1][:HIGHLIGHTS])]:
+            with side_column.container(border=True):
+                st.markdown(f"**{title}**")
+                HtmlUtil.show("gauge.html", rows=rows)
+        side_column.caption(
+            "La flecha es el puesto del país entre los que tienen el dato; verde es el lado bueno y la marca blanca, "
+            "la mediana. Se eligen por puesto, no por puntaje, para que un valor extremo no las deforme."
+        )

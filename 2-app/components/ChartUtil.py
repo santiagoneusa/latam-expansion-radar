@@ -23,6 +23,8 @@ class ChartUtil:
     # above this share of the scale the fill is dark enough for white labels
     LIGHT_LABEL_FROM = 0.6
     SCORE_RANGE = (0, 100)
+    # the one exception to the blue family: the gauges of Por país say good or bad, from the bad end to the good one
+    GAUGE = ["#e4a49c", "#f1e2b4", "#8cc5a0"]
     # streamlit ships Source Sans 3 as "Source Sans", its default body font
     FONT = '"Source Sans", "Segoe UI", sans-serif'
     ROW_HEIGHT = 26

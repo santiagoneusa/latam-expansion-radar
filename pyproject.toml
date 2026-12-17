@@ -36,6 +36,6 @@ known-first-party = [
     "ScenarioManager",
 ]
 
-# app.py puts 01-src on the path before importing its classes
+# app.py puts 1-src on the path before importing its classes
 [tool.ruff.lint.per-file-ignores]
-"02-app/app.py" = ["E402"]
+"2-app/app.py" = ["E402"]

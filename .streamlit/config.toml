@@ -1,4 +1,4 @@
-# one blue family for data and interface; the data scale lives in 02-app/components/ChartUtil.py
+# one blue family for data and interface; the data scale lives in 2-app/components/ChartUtil.py
 [theme]
 base = "light"
 primaryColor = "#2f6db3"
@@ -11,7 +11,7 @@ showWidgetBorder = true
 headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&display=swap, sans-serif"
 
 [server]
-# 02-app/static is served at /app/static (the map geometry)
+# 2-app/static is served at /app/static (the map geometry)
 enableStaticServing = true
 
 [client]

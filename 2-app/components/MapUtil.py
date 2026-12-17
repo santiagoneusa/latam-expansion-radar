@@ -5,7 +5,7 @@ import pandas as pd
 from components.ChartUtil import ChartUtil
 from components.HtmlUtil import HtmlUtil
 
-# 02-app/static is served by streamlit at /app/static (server.enableStaticServing)
+# 2-app/static is served by streamlit at /app/static (server.enableStaticServing)
 GEOMETRY_URL = "/app/static/latam.geojson"
 MAP_HEIGHT = 560
 

@@ -1,4 +1,4 @@
-/* classes of the Jinja2 templates (02-app/templates); colors follow components/ChartUtil.py */
+/* classes of the Jinja2 templates (2-app/templates); colors follow components/ChartUtil.py */
 
 .lr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .lr-card { background: #ffffff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 14px 18px; }

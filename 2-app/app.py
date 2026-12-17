@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01-src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "1-src"))
 
 from components.HtmlUtil import HtmlUtil
 from components.ScenarioSummary import ScenarioSummary

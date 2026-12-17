@@ -2,15 +2,15 @@
 
 Read it before creating, moving or renaming a file or folder. The pattern comes from densurbam3: classes by
 responsibility (FileManager, ExcelDataManager, ExcelValidator, an index class like its IRS) and thin views that only
-orchestrate them. Fewer folders and files is better: no tests, no seed scripts, no fixtures, no subpackages in 01-src.
+orchestrate them. Fewer folders and files is better: no tests, no seed scripts, no fixtures, no subpackages in 1-src.
 
 ## Zones
 
 ```text
 latam-expansion-radar/
-├── 00-data/    # sources/<year>/ (raw downloads + fuentes.xlsx, read by people only), scenarios/, validated/
-├── 01-src/     # flat: FileManager, ExcelDataManager, ExcelValidator, RadarIndex, ScenarioManager
-└── 02-app/     # Streamlit: app.py orchestrates, components/ (panel, charts), views/ (one class per view)
+├── 0-data/    # sources/<year>/ (raw downloads + fuentes.xlsx, read by people only), scenarios/, validated/
+├── 1-src/     # flat: FileManager, ExcelDataManager, ExcelValidator, RadarIndex, ScenarioManager
+└── 2-app/     # Streamlit: app.py orchestrates, components/ (panel, charts), views/ (one class per view)
 ```
 
 - The app reads only `scenarios/` and `validated/`, never `sources/`. There is no ETL: the team builds the workbook by hand.
@@ -40,13 +40,13 @@ latam-expansion-radar/
   (file, year, a primary button to Simulación); each block of content is a bordered card with a bold title. The
   weights have their own tab, Simulación (like densurbam3's Simulaciones), so the other tabs show only results; unsaved
   weights are called "escenario temporal". The file in use is "Seleccionado", with a green badge in Configuración.
-- HTML for what widgets cannot do: Jinja2 templates in `02-app/templates` drawn by `HtmlUtil` (`st.html` for cards and
-  lists, `st.iframe` for the Leaflet maps of `MapUtil`); shared classes in `02-app/static/app.css`, prefixed `lr-`.
+- HTML for what widgets cannot do: Jinja2 templates in `2-app/templates` drawn by `HtmlUtil` (`st.html` for cards and
+  lists, `st.iframe` for the Leaflet maps of `MapUtil`); shared classes in `2-app/static/app.css`, prefixed `lr-`.
   Templates only draw: colors and numbers are computed in Python (`ChartUtil.color`).
-- `02-app/static` is served at `/app/static` (`server.enableStaticServing`); `latam.geojson` holds the borders.
+- `2-app/static` is served at `/app/static` (`server.enableStaticServing`); `latam.geojson` holds the borders.
 - Palette in `components/ChartUtil.py`, theme in `.streamlit/config.toml`.
 
 ## READMEs
 
-The root `README.md` is the map (zones, install, run, views). `00-data/README.md` owns the workbook contract, the
-scenario flow and the formula. A change to a path, a sheet, a column or the formula updates them in the same change.
+The root `README.md` is the map (zones, install, run, views). `0-data/README.md` owns the workbook contract and the
+scenario flow; `METHODOLOGY.md` (Spanish) owns the formula, the weight shares, the simulation and the limits. A change to a path, a sheet, a column or the formula updates them in the same change.

@@ -8,19 +8,20 @@ mover los pesos, guardar escenarios, compararlos y marcar los aprobados como val
 
 ```text
 latam-expansion-radar/
-├── 00-data/              # fuentes por año, escenarios y validados (ver 00-data/README.md)
-├── 01-src/               # la lógica, una clase por archivo
+├── 0-data/              # fuentes por año, escenarios y validados (ver 0-data/README.md)
+├── 1-src/               # la lógica, una clase por archivo
 │   ├── FileManager.py        rutas, listar, guardar y validar archivos
 │   ├── ExcelDataManager.py   leer y escribir el Excel
 │   ├── ExcelValidator.py     revisar un Excel antes de usarlo
 │   ├── RadarIndex.py         la fórmula del índice
 │   └── ScenarioManager.py    aplicar pesos y armar el Excel de un escenario
-├── 02-app/               # la aplicación web (Streamlit + plantillas HTML)
+├── 2-app/               # la aplicación web (Streamlit + plantillas HTML)
 │   ├── app.py                pestañas, cabecera (archivo, año, escenario temporal) y navegación
 │   ├── components/           panel de pesos, tarjetas, mapas Leaflet y gráficas
 │   ├── templates/            plantillas Jinja2: mapa, tarjetas y ranking
 │   ├── static/               estilos (app.css) y fronteras de los países (latam.geojson)
 │   └── views/                Ranking · Por variable · Por país · Simulación · Comparar · Configuración
+├── METHODOLOGY.md        # cómo se calcula el índice y qué tan confiable es
 ├── pyproject.toml        # dependencias que usa el proyecto (se editan aquí)
 ├── uv.lock               # versiones exactas para uv
 └── requirements.txt      # las mismas versiones exactas para pip
@@ -104,7 +105,7 @@ Siempre desde la carpeta del proyecto, para que se aplique el tema de `.streamli
 
 | Opción A: uv | Opción B: pip (con el ambiente activado) |
 |---|---|
-| `uv run streamlit run 02-app/app.py` | `streamlit run 02-app/app.py` |
+| `uv run streamlit run 2-app/app.py` | `streamlit run 2-app/app.py` |
 
 Se abre el navegador en `http://localhost:8501`. Para cerrarla, `Ctrl + C` en la terminal. Las siguientes veces basta
 con abrir una terminal en la carpeta (y, con pip, activar el ambiente) y repetir este paso.
@@ -137,7 +138,7 @@ uv export --format requirements-txt --no-hashes --no-dev --no-annotate -o requir
 | El puerto 8501 está ocupado | Agregar `--server.port 8502` al comando de abrir |
 | La app se ve sin colores ni tipografía propios | Se abrió desde otra carpeta: volver a la carpeta del proyecto |
 | Los mapas salen en blanco | Leaflet se carga desde internet: revisar la conexión |
-| Un Excel aparece con errores | Ver el mensaje en la app y el contrato en `00-data/README.md` |
+| Un Excel aparece con errores | Ver el mensaje en la app y el contrato en `0-data/README.md` |
 
 ## Usar la aplicación
 
@@ -159,7 +160,7 @@ uv export --format requirements-txt --no-hashes --no-dev --no-annotate -o requir
 
 Los mapas usan Leaflet, que se carga desde internet (unpkg.com): sin conexión, el resto de la app funciona pero los
 mapas quedan en blanco. Las fronteras son de Natural Earth (dominio público), recortadas a América en
-`02-app/static/latam.geojson`.
+`2-app/static/latam.geojson`.
 
 ## Revisión del código
 

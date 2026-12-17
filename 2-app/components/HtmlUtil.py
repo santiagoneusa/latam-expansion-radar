@@ -9,7 +9,7 @@ APP_ROOT = Path(__file__).resolve().parents[1]
 
 
 class HtmlUtil:
-    """Draws the Jinja2 templates of 02-app/templates: cards, the ranking list and the Leaflet maps.
+    """Draws the Jinja2 templates of 2-app/templates: cards, the ranking list and the Leaflet maps.
 
     Streamlit widgets keep the controls and the state; HTML gives the freedom of layout the widgets lack. Values are
     escaped by Jinja2, so a country or variable name from the workbook can never inject HTML.

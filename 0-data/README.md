@@ -1,9 +1,9 @@
-# 00-data
+# 0-data
 
 Los datos del proyecto. La aplicación lee los Excel de `validated/` y `scenarios/`; nunca lee `sources/`.
 
 ```text
-00-data/
+0-data/
 ├── sources/        # fuentes: una carpeta por año, la app no la lee
 │   └── 2026/       #   archivos originales descargados ese año, sin modificar, y su fuentes.xlsx
 │       ├── fuentes.xlsx
@@ -94,3 +94,5 @@ cuatro hojas de entrada.
 3. Puntaje de la dimensión = promedio ponderado de sus variables.
 4. Puntaje total = promedio ponderado de las dimensiones.
 5. Índice = puntaje total × `IMPORTANCIA`. El ranking ordena por índice.
+
+El detalle, con un ejemplo, qué hace la simulación con los pesos y los límites del método: [METHODOLOGY.md](../METHODOLOGY.md).

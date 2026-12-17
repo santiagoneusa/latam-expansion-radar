@@ -7,14 +7,14 @@ from pathlib import Path
 
 
 class FileManager:
-    """Every path of 00-data and every file operation of the app, like the FileManager of densurbam3.
+    """Every path of 0-data and every file operation of the app, like the FileManager of densurbam3.
 
-    00-data/sources/      original downloads and their log; the app never reads them
-    00-data/scenarios/    working workbooks, saved from the app or loaded by the team
-    00-data/validated/    approved workbooks; the most recent one opens by default
+    0-data/sources/      original downloads and their log; the app never reads them
+    0-data/scenarios/    working workbooks, saved from the app or loaded by the team
+    0-data/validated/    approved workbooks; the most recent one opens by default
     """
 
-    DATA_ROOT = Path(__file__).resolve().parents[1] / "00-data"
+    DATA_ROOT = Path(__file__).resolve().parents[1] / "0-data"
     SOURCES = "sources"
     SCENARIOS = "scenarios"
     VALIDATED = "validated"

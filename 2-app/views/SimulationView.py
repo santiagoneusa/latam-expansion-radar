@@ -22,27 +22,24 @@ class SimulationView:
         weights_column, result_column = st.columns([1.3, 1], gap="medium")
         with weights_column.container(border=True):
             st.markdown("**Pesos**")
-            st.caption(
-                "Mueve un peso y todas las pestañas se recalculan con él. Los cambios forman un escenario temporal "
-                "que no se guarda hasta que le pongas nombre."
-            )
+            st.caption("Mueve un peso para simular. Las demás pestañas lo muestran como «Simulación sin guardar».")
             VariablesPanel.render(tables)
 
         with result_column.container(border=True):
-            st.markdown(f"**Así quedan los {TOP_RANKING} primeros**")
+            st.markdown(f"**Los {TOP_RANKING} primeros**")
             if changed:
-                st.badge("Escenario temporal sin guardar", icon=":material/edit:", color="blue")
+                st.badge(VariablesPanel.SIMULATION, icon=":material/warning:", color="yellow")
             else:
-                st.caption("Sin cambios: son los pesos del archivo seleccionado.")
+                st.caption("Sin cambios.")
             ranked = result["ranking"].dropna(subset=["index"])
             score_range = MapUtil.score_range(ranked["index"])
             HtmlUtil.show(
                 "ranking.html",
                 rows=RankingView.ranking_rows(ranked.head(TOP_RANKING), baseline["ranking"], score_range),
             )
-            st.caption("▲▼ son los puestos que gana o pierde cada país frente a los pesos del archivo.")
+            st.caption("▲▼: puestos frente al escenario base.")
 
         with result_column.container(border=True):
             st.markdown("**Guardar como escenario**")
-            st.caption("Crea un Excel nuevo en Escenarios con estos pesos; el archivo seleccionado no cambia.")
+            st.caption("Crea un Excel nuevo. El escenario base no cambia.")
             save()

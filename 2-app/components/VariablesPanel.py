@@ -19,9 +19,12 @@ WEIGHT_MAX = 1.0
 class VariablesPanel:
     """Weights of the Simulación tab: the dimensions, their variables and the countries, with a slider per weight.
 
-    The weights start as those of the workbook and live in the session, so they survive the search filter and the
-    change of tab; every view reads them with current() and only Simulación draws the sliders.
+    The weights start as those of the base scenario and live in the session, so they survive the search filter and
+    the change of tab; once they differ from the base they are the simulation in progress, which every tab can show.
     """
+
+    # the one name of the unsaved weights, in every selector and badge
+    SIMULATION = "Simulación sin guardar"
 
     @staticmethod
     def workbook_weights(tables: dict[str, pd.DataFrame]) -> dict[str, dict[str, float]]:
@@ -86,7 +89,7 @@ class VariablesPanel:
         weights = st.session_state[WEIGHTS_KEY]
 
         query = st.text_input("Buscar", placeholder="Variable, dimensión o país").strip().lower()
-        st.button("Restablecer pesos del archivo", on_click=VariablesPanel.reset, args=(tables,), width="stretch")
+        st.button("Restablecer pesos", on_click=VariablesPanel.reset, args=(tables,), width="stretch")
 
         dimensions, variables, countries = tables["dimensions"], tables["variables"], tables["countries"]
         total_weight = sum(weights["dimensions"].values()) or 1.0
@@ -100,7 +103,7 @@ class VariablesPanel:
             with st.expander(f"**{dimension.dimension_name}**", expanded=bool(query)):
                 VariablesPanel.slider("dimensions", dimension_id, "Peso de la dimensión", dimension.description)
                 share = weights["dimensions"][dimension_id] / total_weight
-                st.caption(f"Equivale al {share:.0%} del índice total.")
+                st.caption(f"Pesa el {share:.0%} del índice.")
                 for variable in members.itertuples():
                     VariablesPanel.slider(
                         "variables",
@@ -113,7 +116,7 @@ class VariablesPanel:
             countries = countries[countries["country_name"].str.lower().str.contains(query, regex=False)]
         if not countries.empty:
             with st.expander("**Peso de los países**", expanded=bool(query)):
-                st.caption("0 saca al país del ranking; 1 lo deja con todo su puntaje.")
+                st.caption("0 lo saca del ranking; 1 cuenta completo.")
                 for country in countries.itertuples():
                     VariablesPanel.slider(
                         "countries",

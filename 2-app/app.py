@@ -23,8 +23,13 @@ from views.RankingView import RankingView
 from views.SimulationView import SimulationView
 from views.VariableView import VariableView
 
-ACTIVE_FILE_KEY = "active_file"
+# the base is the scenario the simulation starts from; the analysis tabs show the base, another scenario or the
+# simulation, so a simulation in progress is never lost by looking at a saved scenario
+BASE_FILE_KEY = "active_file"
+SHOWN_KEY = "shown_scenario"
 FILE_PICKER_KEY = "file_picker"
+BASE_PICKER_KEY = "base_picker"
+SIMULATION = VariablesPanel.SIMULATION
 # filled by main() before the chosen page runs; the pages only read it
 context: dict = {}
 
@@ -35,7 +40,7 @@ def load_workbook(path: str, modified: float) -> tuple[dict[str, pd.DataFrame] |
     try:
         sheets = ExcelDataManager.read_sheets(path)
     except Exception:
-        return None, ["El archivo no se pudo leer como Excel (.xlsx): puede estar dañado o no ser un Excel."], []
+        return None, ["No es un Excel válido (.xlsx) o está dañado."], []
     errors = ExcelValidator.validate(sheets)
     if errors:
         return None, errors, []
@@ -53,37 +58,69 @@ def file_years(path: Path) -> list[int]:
     return [] if errors else sorted(tables["measurements"]["year"].unique().tolist(), reverse=True)
 
 
-def active_file(files: list[Path]) -> Path:
-    # kept apart from the picker widget, so it survives the tabs that do not draw the picker (Comparar)
+def usable_tables(path: Path) -> dict[str, pd.DataFrame]:
+    tables, errors, _ = load_workbook(str(path), path.stat().st_mtime)
+    if errors:
+        st.error(f"**{FileManager.label(path)}** tiene errores:\n- " + "\n- ".join(errors))
+        st.info("Escoge otro escenario o corrígelo y cárgalo en Configuración.")
+        st.stop()
+    return tables
+
+
+def base_file(files: list[Path]) -> Path:
+    # kept apart from the picker widgets, which lose their state in the tabs that do not draw them
     paths = [str(path) for path in files]
     requested = st.session_state.pop(ConfigView.REQUESTED_FILE_KEY, None)
-    picked = st.session_state.get(FILE_PICKER_KEY)
+    picked = st.session_state.get(BASE_PICKER_KEY)
     if requested in paths:
-        st.session_state[ACTIVE_FILE_KEY] = requested
+        st.session_state[BASE_FILE_KEY] = st.session_state[SHOWN_KEY] = requested
     elif picked in paths:
-        st.session_state[ACTIVE_FILE_KEY] = picked
-    if st.session_state.get(ACTIVE_FILE_KEY) not in paths:
-        st.session_state[ACTIVE_FILE_KEY] = str(FileManager.default_file())
+        st.session_state[BASE_FILE_KEY] = picked
+    if st.session_state.get(BASE_FILE_KEY) not in paths:
+        st.session_state[BASE_FILE_KEY] = str(FileManager.default_file())
     # a widget value is changed by assigning it before the widget is drawn, never by deleting it
-    st.session_state[FILE_PICKER_KEY] = st.session_state[ACTIVE_FILE_KEY]
-    return Path(st.session_state[ACTIVE_FILE_KEY])
+    st.session_state[BASE_PICKER_KEY] = st.session_state[BASE_FILE_KEY]
+    return Path(st.session_state[BASE_FILE_KEY])
 
 
-def pick_file(files: list[Path]) -> Path:
-    paths = [str(path) for path in files]
-    chosen = st.selectbox("Archivo", paths, key=FILE_PICKER_KEY, format_func=lambda item: FileManager.label(Path(item)))
-    return Path(chosen)
+def shown_scenario(files: list[Path], base: Path, simulating: bool) -> str:
+    options = [str(path) for path in files] + ([SIMULATION] if simulating else [])
+    picked = st.session_state.get(FILE_PICKER_KEY)
+    shown = picked if picked in options else st.session_state.get(SHOWN_KEY)
+    if shown not in options:
+        shown = str(base)
+    st.session_state[SHOWN_KEY] = st.session_state[FILE_PICKER_KEY] = shown
+    return shown
+
+
+def scenario_label(item: str) -> str:
+    return item if item == SIMULATION else FileManager.label(Path(item))
+
+
+def pick_scenario(files: list[Path], simulating: bool) -> None:
+    options = ([SIMULATION] if simulating else []) + [str(path) for path in files]
+    # the simulation is yellow (app.css): it is in no workbook
+    box = "simulation_box" if st.session_state[FILE_PICKER_KEY] == SIMULATION else "scenario_box"
+    st.container(key=box).selectbox("Escenario", options, key=FILE_PICKER_KEY, format_func=scenario_label)
+
+
+def pick_base(files: list[Path]) -> None:
+    st.selectbox(
+        "Escenario base",
+        [str(path) for path in files],
+        key=BASE_PICKER_KEY,
+        format_func=scenario_label,
+        help="La simulación parte de aquí. Cambiarlo empieza una simulación nueva.",
+    )
 
 
 def save_scenario(tables: dict[str, pd.DataFrame], weights: dict, year: int | None, origin: Path) -> None:
     with st.form("save_scenario", clear_on_submit=True, border=False):
-        name = st.text_input("Nombre del escenario", placeholder="Por ejemplo: más peso a banca")
+        name = st.text_input("Nombre", placeholder="Ej.: más peso a banca")
         if st.form_submit_button("Guardar", type="primary", width="stretch"):
             try:
-                path = FileManager.save(
-                    FileManager.SCENARIOS, name, ScenarioManager.build(tables, weights, year, origin.name)
-                )
-                st.success(f"Guardado en Escenarios: {path.name}")
+                path = FileManager.save(name, ScenarioManager.build(tables, weights, year, origin.name))
+                st.success(f"Guardado: {FileManager.label(path)}")
             except (ValueError, FileExistsError) as error:
                 st.error(str(error))
 
@@ -113,12 +150,12 @@ def simulation_page() -> None:
 
 def compare_page() -> None:
     CompareView.render(
-        context["weights"] if context["changed"] else None, context["files"], context["workbook"], calculate, file_years
+        context["weights"] if context["changed"] else None, context["files"], context["base"], calculate, file_years
     )
 
 
 def config_page() -> None:
-    ConfigView.render(context["workbook"])
+    ConfigView.render(context["base"])
 
 
 def main() -> None:
@@ -136,11 +173,11 @@ def main() -> None:
         ],
         position="top",
     )
-    files = FileManager.list_files(FileManager.VALIDATED) + FileManager.list_files(FileManager.SCENARIOS)
+    files = FileManager.list_files()
     context.update(files=files)
     if not files:
         st.markdown(f"## {page.title}")
-        st.warning("No hay ningún Excel en Validados ni en Escenarios. Carga uno en Configuración.")
+        st.warning("No hay escenarios. Carga un Excel en Configuración.")
         if page.title == "Configuración":
             ConfigView.render(Path())
         return
@@ -148,48 +185,66 @@ def main() -> None:
     # header like densurbam3: title on the left, the selectors of every view in one row on the right
     title, file_column, year_column, status_column = st.columns([2.2, 1.6, 1, 1.4], vertical_alignment="bottom")
     title.markdown(f"## {page.title}")
-    # Comparar picks a file and a year for each scenario, so the header does not draw them
-    own_selectors = page.title == "Comparar"
-    workbook = active_file(files)
-    if not own_selectors:
-        with file_column:
-            workbook = pick_file(files)
-    context.update(workbook=workbook)
+    base = base_file(files)
+    context.update(base=base)
     if page.title == "Configuración":
         page.run()
         return
 
-    tables, errors, warnings = load_workbook(str(workbook), workbook.stat().st_mtime)
-    if errors:
-        st.error(f"{workbook.name} no se puede usar:\n- " + "\n- ".join(errors))
-        st.info("Abre otro archivo arriba o corrígelo y cárgalo de nuevo en Configuración.")
-        st.stop()
+    base_tables = usable_tables(base)
+    # the weights are edited in the Simulación tab; every tab can show them as the simulation in progress
+    weights = VariablesPanel.current(base_tables, f"{base}:{base.stat().st_mtime}")
+    changed = VariablesPanel.changed(base_tables, weights)
+    on_simulation, on_compare = page.title == "Simulación", page.title == "Comparar"
+    if on_simulation:
+        with file_column:
+            pick_base(files)
+        # the other tabs open on the simulation while there is one, otherwise on its base
+        st.session_state[SHOWN_KEY] = SIMULATION if changed else str(base)
+        shown = SIMULATION
+    elif on_compare:
+        # Comparar picks a scenario and a year for each side, so the header does not draw them
+        shown = SIMULATION
+    else:
+        shown = shown_scenario(files, base, changed)
+        if shown != SIMULATION and shown != str(base) and not changed:
+            # with no simulation to keep, the scenario on screen becomes the base of the next one
+            st.session_state[BASE_FILE_KEY] = shown
+            base = Path(shown)
+            base_tables = usable_tables(base)
+            weights = VariablesPanel.current(base_tables, f"{base}:{base.stat().st_mtime}")
+            context.update(base=base)
+        with file_column:
+            pick_scenario(files, changed)
+
+    workbook = base if shown in (SIMULATION, str(base)) else Path(shown)
+    tables = base_tables if workbook == base else usable_tables(workbook)
+    applied = weights if shown == SIMULATION else None
+    _, _, warnings = load_workbook(str(workbook), workbook.stat().st_mtime)
     year = None
-    if not own_selectors:
+    if not on_compare:
         year_label = year_column.selectbox("Año", [ScenarioManager.LATEST_YEAR, *file_years(workbook)])
         year = None if year_label == ScenarioManager.LATEST_YEAR else year_label
 
-    # the weights are edited in the Simulación tab; every tab reads them, so the header says whether they changed
-    weights = VariablesPanel.current(tables, f"{workbook}:{workbook.stat().st_mtime}")
-    changed = VariablesPanel.changed(tables, weights)
-    if page.title != "Simulación" and status_column.button(
-        "Escenario temporal sin guardar" if changed else "Ajustar pesos",
+    if not on_simulation and status_column.button(
+        "Simulación sin guardar" if changed else "Simular",
         icon=":material/edit:" if changed else ":material/tune:",
         type="primary",
         width="stretch",
-        help="Abre la pestaña Simulación, donde se mueven los pesos",
+        help="Ir a Simulación",
+        # yellow while there is a simulation in progress (app.css)
+        key="simulation_button" if changed else "weights_button",
     ):
         st.switch_page(simulation)
 
     if warnings:
-        st.warning(f"**Faltan datos en {FileManager.label(workbook)}.**\n- " + "\n- ".join(warnings))
+        st.warning(f"**Faltan datos en {scenario_label(shown)}:**\n- " + "\n- ".join(warnings))
 
-    result = RadarIndex.calculate(ScenarioManager.apply_weights(tables, weights), year)
+    result = RadarIndex.calculate(ScenarioManager.apply_weights(tables, applied), year)
     if result["ranking"]["index"].isna().all():
-        st.warning(
-            "Con estos pesos ningún país queda en el ranking: sube el peso de alguna dimensión o país en Simulación."
-        )
+        st.warning("Ningún país queda en el ranking: sube algún peso en Simulación.")
     context.update(
+        workbook=workbook,
         tables=tables,
         year=year,
         weights=weights,

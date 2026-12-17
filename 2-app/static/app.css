@@ -36,3 +36,8 @@
 
 /* the tabs of st.navigation centered in the top bar */
 [data-testid="stTopNav"] { justify-content: center; }
+
+/* the simulation in progress (weights of Simulación saved in no workbook) is always yellow: a warning, not data */
+.st-key-simulation_button button { background: #fff3c4; border-color: #e3b341; color: #5c4400; }
+.st-key-simulation_button button:hover { background: #ffe999; border-color: #c9971c; color: #5c4400; }
+[class*="st-key-simulation_box"] [data-testid="stSelectbox"] [role="group"] { background: #fff3c4; border-color: #e3b341; }

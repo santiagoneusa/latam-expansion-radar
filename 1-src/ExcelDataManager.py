@@ -23,7 +23,7 @@ class ExcelDataManager:
             {
                 "PAIS_ID": "country_id",
                 "PAIS_NOMBRE": "country_name",
-                "IMPORTANCIA": "importance",
+                "PESO": "weight",
                 "DESCRIPCION": "description",
             },
         ),
@@ -56,7 +56,7 @@ class ExcelDataManager:
     RADAR_SHEET = "radar"
     SETTINGS_SHEET = "configuracion"
     TEXT_COLUMNS = ["country_id", "dimension_id", "variable_id", "country_name", "dimension_name", "variable_name"]
-    NUMERIC_COLUMNS = ["importance", "weight", "direction", "year", "value"]
+    NUMERIC_COLUMNS = ["weight", "direction", "year", "value"]
     INTEGER_COLUMNS = ["direction", "year"]
     FREE_TEXT_COLUMNS = ["description", "source"]
     HEADER_FILL = "FDDA24"

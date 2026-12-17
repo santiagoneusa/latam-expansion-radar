@@ -38,13 +38,14 @@ class ExcelValidator:
             if repeated:
                 errors.append(f"IDs repetidos en '{sheet}': {', '.join(repeated)}.")
 
-        for sheet, table, column, label in [
-            ("paises", countries, "importance", "IMPORTANCIA"),
-            ("dimensiones", dimensions, "weight", "PESO"),
-            ("variables", variables, "weight", "PESO"),
+        for sheet, table in [
+            ("paises", countries),
+            ("dimensiones", dimensions),
+            ("variables", variables),
         ]:
-            if table[column].isna().any() or (table[column] < 0).any():
-                errors.append(f"En '{sheet}' la columna {label} tiene valores vacíos, no numéricos o negativos.")
+            # every weight of the workbook is the same concept: a number from 0 to 1
+            if not table["weight"].between(0, 1).all():
+                errors.append(f"En '{sheet}' la columna PESO debe tener un número de 0 a 1 en cada fila.")
 
         if not variables["direction"].isin([1, -1]).all():
             errors.append("En 'variables' la DIRECCION debe ser 1 (mayor es mejor) o -1 (menor es mejor).")

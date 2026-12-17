@@ -8,8 +8,8 @@ disponible.
 ## En una frase
 
 Cada variable se pone en una escala de 0 a 100 frente a los demás países. Después se promedia con pesos dentro de su
-dimensión, las dimensiones se promedian con pesos para dar un total, y el total se multiplica por la importancia del
-país.
+dimensión, las dimensiones se promedian con pesos para dar un total, y el total se multiplica por el peso del país.
+Todos los pesos van de 0 a 1.
 
 ## Paso a paso
 
@@ -68,16 +68,16 @@ total = Σ (peso de la dimensión × puntaje de la dimensión) / Σ (pesos de la
 ### 5. Índice y ranking
 
 ```text
-índice = total × importancia del país
+índice = total × peso del país
 ```
 
-La `IMPORTANCIA` va de 0 a 1: con 1 el país compite con todo su puntaje; con 0.5, con la mitad. Con 0 sale del
+El `PESO` del país va de 0 a 1: con 1 el país compite con todo su puntaje; con 0.5, con la mitad. Con 0 sale del
 ranking, como Colombia, que es el país de origen. El ranking ordena por índice, y los países empatados comparten
 puesto.
 
 ## ¿Se multiplican todos los pesos?
 
-No como «importancia del país × peso de la dimensión × peso de la variable × puntaje» con los valores tal cual. Los
+No como «peso del país × peso de la dimensión × peso de la variable × puntaje» con los valores tal cual. Los
 pesos de las dimensiones y de las variables se usan como **proporciones**: cada uno se divide entre la suma de su
 nivel. Por eso el peso real de una variable en el total es:
 
@@ -88,7 +88,7 @@ peso real de la variable = (peso de la dimensión / suma de pesos de las dimensi
 
 > **Ejemplo.** ROE del sistema bancario: (0.25 / 1.00) × (0.30 / 1.00) = **7.5 %** del total.
 
-La importancia del país es lo único que multiplica directamente, y lo hace al final, sobre el total.
+El peso del país es lo único que multiplica directamente, y lo hace al final, sobre el total.
 
 Consecuencias:
 
@@ -110,7 +110,7 @@ proporción baja porque la suma creció.
 > queda con 0.90 / 1.65 = **55 %** del índice (el panel lo dice debajo del deslizador) y Sistema bancario baja de 25 %
 > a 0.25 / 1.65 = **15 %**, sin que nadie lo haya movido.
 
-Con la importancia de los países no hay balanceo: cada país se multiplica por la suya, sin mirar la de los demás.
+Con el peso de los países no hay balanceo: cada país se multiplica por la suya, sin mirar la de los demás.
 
 ## Datos que faltan
 
@@ -150,10 +150,9 @@ Tiene límites que conviene conocer, ordenados de más a menos importantes con l
 3. **Es compensatorio.** El promedio deja que una dimensión muy buena tape otra muy mala: un país con macroeconomía
    excelente y sistema bancario débil puede quedar arriba. **Mejora posible:** una media geométrica (como el Índice
    de Desarrollo Humano), que castiga los desbalances, o un mínimo exigido por dimensión.
-4. **La importancia multiplica, no pondera.** Un país con total 90 e importancia 0.5 empata con uno de 45 e
-   importancia 1. Funciona como filtro estratégico, pero mezcla «qué tan atractivo es» con «cuánto nos interesa». Si
-   la importancia refleja criterios (cercanía, idioma, presencia de clientes), sería más claro medirlos como una
-   dimensión más.
+4. **El peso del país multiplica, no reparte.** Un país con total 90 y peso 0.5 empata con uno de 45 y peso 1.
+   Funciona como filtro estratégico, pero mezcla «qué tan atractivo es» con «cuánto nos interesa». Si ese peso
+   refleja criterios (cercanía, idioma, presencia de clientes), sería más claro medirlos como una dimensión más.
 5. **Los datos faltantes favorecen a quien tiene menos datos** cuando lo que falta habría salido mal. **Mejora
    posible:** exigir una cobertura mínima (por ejemplo, 80 %) para entrar al ranking, o rellenar con la mediana.
 6. **La dirección es una decisión de negocio.** Por ejemplo, hoy «Adultos con cuenta financiera» y «Activos de los 5

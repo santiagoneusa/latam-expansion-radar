@@ -18,7 +18,7 @@ class RankingView:
     def map_frame(ranking: pd.DataFrame) -> pd.DataFrame:
         hover = ranking.apply(
             lambda row: (
-                "Fuera del ranking (importancia 0)"
+                "Fuera del ranking (peso 0)"
                 if pd.isna(row["index"])
                 else f"Puesto {row['position']} · índice {row['index']:.1f}"
             ),
@@ -72,7 +72,7 @@ class RankingView:
             MapUtil.render(RankingView.map_frame(ranking), "Índice de atractivo", labels, score_range=score_range)
             st.caption(
                 "Más azul, más atractivo. Los colores van del último al primero del ranking; el número es el puesto "
-                "y en gris quedan los países con importancia 0."
+                "y en gris quedan los países con peso 0."
             )
 
         with list_column.container(border=True, height=MAP_HEIGHT + 92):

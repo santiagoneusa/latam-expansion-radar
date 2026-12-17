@@ -43,15 +43,17 @@ uv run python -c "from FileManager import FileManager as F; from ExcelDataManage
 - Calculate: `ScenarioManager.apply_weights(tables, weights)` with the slider overrides
   (`{"countries"|"dimensions"|"variables": {id: weight}}`), then `RadarIndex.calculate(tables, year)` → `variable_scores`,
   `dimension_scores`, `ranking` (min-max 0-100 with `direction`, weighted means renormalized over present values,
-  `index = total × importance`, importance 0 = out of the ranking; explained for the team in `METHODOLOGY.md`).
+  `index = total × country weight`, every weight 0-1, country weight 0 = out of the ranking; explained for the team in `METHODOLOGY.md`).
 - Save: `ScenarioManager.build` writes the four input sheets with the scenario weights plus `radar` and `configuracion`
   (report only, never read back) → `FileManager.save(SCENARIOS, …)`. `FileManager.promote` copies a scenario to validated.
 - `2-app/app.py` runs `st.navigation` (top, centered by `app.css`) with one page function per view, draws the header
   row (file, year, a button to Simulación that reads "Escenario temporal sin guardar" when the weights differ from the
   file), fills a module-level `context` dict and then runs the page. `VariablesPanel.current` keeps the weights in
   `st.session_state` (synced from slider keys) so every tab uses them; only `SimulationView` draws the sliders and the
-  save form. `CompareView` offers the temporary scenario only while it differs from the file. `ConfigView` changes the
-  selected file through `st.session_state["requested_file"]` + `st.rerun()`, because the file picker is drawn before it.
+  save form. `CompareView` draws its own file and year per side (the header skips them there; the selected file lives
+  in `active_file`, apart from the picker widget) and offers the temporary scenario only while it differs from the
+  file. `ConfigView` changes the selected file through `st.session_state["requested_file"]` + `st.rerun()`, because
+  the file picker is drawn before it.
 - HTML: `HtmlUtil` renders Jinja2 templates (`2-app/templates`); `MapUtil` builds the Leaflet choropleth data
   (colors from `ChartUtil.color`) and shows `map.html` in `st.iframe`, which fetches `/app/static/latam.geojson`.
 

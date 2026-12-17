@@ -15,7 +15,7 @@ class ScenarioManager:
 
     # table -> (key column, weight column) of the weights a scenario can change
     WEIGHT_COLUMNS = {
-        "countries": ("country_id", "importance"),
+        "countries": ("country_id", "weight"),
         "dimensions": ("dimension_id", "weight"),
         "variables": ("variable_id", "weight"),
     }
@@ -42,10 +42,10 @@ class ScenarioManager:
                 "country_name": "PAIS_NOMBRE",
                 "position": "PUESTO",
                 "index": "INDICE",
-                "importance": "IMPORTANCIA",
+                "weight": "PESO",
                 "coverage": "COBERTURA",
             }
-        )[["PAIS_ID", "PAIS_NOMBRE", "PUESTO", "INDICE", "IMPORTANCIA", "COBERTURA"]]
+        )[["PAIS_ID", "PAIS_NOMBRE", "PUESTO", "INDICE", "PESO", "COBERTURA"]]
         dimensions = result["dimension_scores"].pivot(index="country_id", columns="dimension_id", values="score")
         variables = result["variable_scores"].pivot(index="country_id", columns="variable_id", values="score")
         scores = dimensions.join(variables).round(2)

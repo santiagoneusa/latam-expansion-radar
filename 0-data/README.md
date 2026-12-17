@@ -58,21 +58,23 @@ Los nombres de las hojas y de las columnas deben ser exactamente estos.
 |---|---|---|
 | `paises` | `PAIS_ID` | Código ISO de 3 letras (`MEX`, `PAN`, `SLV`); con él se dibuja el mapa |
 | | `PAIS_NOMBRE` | Nombre que se muestra |
-| | `IMPORTANCIA` | 0 a 1. Multiplica el puntaje del país; 0 lo saca del ranking (Colombia, país de origen) |
+| | `PESO` | 0 a 1. Multiplica el puntaje del país; 0 lo saca del ranking (Colombia, país de origen) |
 | | `DESCRIPCION` | Nota libre |
 | `dimensiones` | `DIMENSION_ID` | Código corto (`MAC`, `BAN`) |
 | | `DIMENSION_NOMBRE` | Nombre que se muestra |
-| | `PESO` | Peso de la dimensión en el índice; no tiene que sumar 1, se reparte en proporción |
+| | `PESO` | 0 a 1. Peso de la dimensión en el índice; no tiene que sumar 1, se reparte en proporción |
 | | `DESCRIPCION` | Qué mide la dimensión |
 | `variables` | `DIMENSION_ID` | Dimensión a la que pertenece |
 | | `VARIABLE_ID` | Código corto (`MAC_INFLACION`) |
 | | `VARIABLE_NOMBRE` | Nombre que se muestra, con su unidad: `Inflación (%)` |
-| | `PESO` | Peso dentro de su dimensión; se reparte en proporción |
+| | `PESO` | 0 a 1. Peso dentro de su dimensión; se reparte en proporción |
 | | `DIRECCION` | `1` si un valor más alto es mejor, `-1` si un valor más bajo es mejor |
 | | `FUENTE` | De dónde sale el dato |
 | | `DESCRIPCION` | Qué mide y cómo leerla |
 | `mediciones` | `PAIS_ID`, `VARIABLE_ID`, `AÑO` | Una fila por país, variable y año |
 | | `VALOR` | El valor en la unidad original (sin normalizar) |
+
+Todos los pesos (países, dimensiones y variables) van de 0 a 1; un valor fuera de ese rango no pasa la validación.
 
 Si falta un dato de un país, se deja sin fila: la aplicación reparte el peso entre las variables que sí tienen dato y lo
 muestra en la columna de cobertura.
@@ -81,7 +83,7 @@ muestra en la columna de cobertura.
 
 | Hoja | Contenido |
 |---|---|
-| `radar` | Una fila por país: `PUESTO`, `INDICE`, `IMPORTANCIA`, `COBERTURA` y el puntaje 0-100 de cada dimensión y variable |
+| `radar` | Una fila por país: `PUESTO`, `INDICE`, `PESO`, `COBERTURA` y el puntaje 0-100 de cada dimensión y variable |
 | `configuracion` | `ORIGEN` (archivo del que salió), `AÑO` usado y `FECHA_GUARDADO` |
 
 Sirven para leer el resultado en Excel sin la app. La app no las usa: al abrir un archivo recalcula el radar desde las
@@ -93,6 +95,6 @@ cuatro hojas de entrada.
 2. Cada variable se lleva a 0-100 entre países: 100 el mejor, 0 el peor, según su `DIRECCION`.
 3. Puntaje de la dimensión = promedio ponderado de sus variables.
 4. Puntaje total = promedio ponderado de las dimensiones.
-5. Índice = puntaje total × `IMPORTANCIA`. El ranking ordena por índice.
+5. Índice = puntaje total × `PESO` del país. El ranking ordena por índice.
 
 El detalle, con un ejemplo, qué hace la simulación con los pesos y los límites del método: [METHODOLOGY.md](../METHODOLOGY.md).

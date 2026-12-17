@@ -24,6 +24,7 @@ from views.SimulationView import SimulationView
 from views.VariableView import VariableView
 
 ACTIVE_FILE_KEY = "active_file"
+FILE_PICKER_KEY = "file_picker"
 # filled by main() before the chosen page runs; the pages only read it
 context: dict = {}
 
@@ -36,19 +37,38 @@ def load_workbook(path: str, modified: float) -> tuple[dict[str, pd.DataFrame] |
     return (None, errors) if errors else (ExcelDataManager.to_tables(sheets), [])
 
 
-def calculate(path: Path, year: int | None) -> dict[str, pd.DataFrame] | None:
+def calculate(path: Path, year: int | None, weights: dict | None = None) -> dict[str, pd.DataFrame] | None:
     tables, errors = load_workbook(str(path), path.stat().st_mtime)
-    return None if errors else RadarIndex.calculate(tables, year)
+    return None if errors else RadarIndex.calculate(ScenarioManager.apply_weights(tables, weights), year)
 
 
-def pick_file(files: list[Path]) -> Path:
+def file_years(path: Path) -> list[int]:
+    tables, errors = load_workbook(str(path), path.stat().st_mtime)
+    return [] if errors else sorted(tables["measurements"]["year"].unique().tolist(), reverse=True)
+
+
+def active_file(files: list[Path]) -> Path:
+    # kept apart from the picker widget, so it survives the tabs that do not draw the picker (Comparar)
     paths = [str(path) for path in files]
     requested = st.session_state.pop(ConfigView.REQUESTED_FILE_KEY, None)
     if requested in paths:
         st.session_state[ACTIVE_FILE_KEY] = requested
+        st.session_state.pop(FILE_PICKER_KEY, None)
     if st.session_state.get(ACTIVE_FILE_KEY) not in paths:
         st.session_state[ACTIVE_FILE_KEY] = str(FileManager.default_file())
-    chosen = st.selectbox("Archivo", paths, key=ACTIVE_FILE_KEY, format_func=lambda item: FileManager.label(Path(item)))
+    return Path(st.session_state[ACTIVE_FILE_KEY])
+
+
+def pick_file(files: list[Path], active: Path) -> Path:
+    paths = [str(path) for path in files]
+    chosen = st.selectbox(
+        "Archivo",
+        paths,
+        index=paths.index(str(active)),
+        key=FILE_PICKER_KEY,
+        format_func=lambda item: FileManager.label(Path(item)),
+    )
+    st.session_state[ACTIVE_FILE_KEY] = chosen
     return Path(chosen)
 
 
@@ -90,11 +110,7 @@ def simulation_page() -> None:
 
 def compare_page() -> None:
     CompareView.render(
-        context["result"] if context["changed"] else None,
-        context["files"],
-        context["workbook"],
-        context["year"],
-        calculate,
+        context["weights"] if context["changed"] else None, context["files"], context["workbook"], calculate, file_years
     )
 
 
@@ -123,8 +139,12 @@ def main() -> None:
     # header like densurbam3: title on the left, the selectors of every view in one row on the right
     title, file_column, year_column, status_column = st.columns([2.2, 1.6, 1, 1.4], vertical_alignment="bottom")
     title.markdown(f"## {page.title}")
-    with file_column:
-        workbook = pick_file(files)
+    # Comparar picks a file and a year for each scenario, so the header does not draw them
+    own_selectors = page.title == "Comparar"
+    workbook = active_file(files)
+    if not own_selectors:
+        with file_column:
+            workbook = pick_file(files, workbook)
     context.update(workbook=workbook)
     if page.title == "Configuración":
         page.run()
@@ -135,9 +155,10 @@ def main() -> None:
         st.error(f"{workbook.name} no se puede usar:\n- " + "\n- ".join(errors))
         st.info("Abre otro archivo arriba o corrígelo y cárgalo de nuevo en Configuración.")
         st.stop()
-    years = sorted(tables["measurements"]["year"].unique().tolist(), reverse=True)
-    year_label = year_column.selectbox("Año", [ScenarioManager.LATEST_YEAR, *years])
-    year = None if year_label == ScenarioManager.LATEST_YEAR else year_label
+    year = None
+    if not own_selectors:
+        year_label = year_column.selectbox("Año", [ScenarioManager.LATEST_YEAR, *file_years(workbook)])
+        year = None if year_label == ScenarioManager.LATEST_YEAR else year_label
 
     # the weights are edited in the Simulación tab; every tab reads them, so the header says whether they changed
     weights = VariablesPanel.current(tables, f"{workbook}:{workbook.stat().st_mtime}")

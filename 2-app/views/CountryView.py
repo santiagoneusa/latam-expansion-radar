@@ -38,7 +38,7 @@ class CountryView:
                 {
                     "label": "Puesto",
                     "value": int(row["position"]) if competes else "—",
-                    "note": f"de {ranking['index'].notna().sum()} países" if competes else "importancia 0: no compite",
+                    "note": f"de {ranking['index'].notna().sum()} países" if competes else "peso 0: no compite",
                 },
                 {"label": "Índice", "value": f"{row['index']:.1f}" if competes else "—", "note": "de 0 a 100"},
                 {"label": "Datos disponibles", "value": f"{row['coverage']:.0f}%", "note": "del modelo con dato"},

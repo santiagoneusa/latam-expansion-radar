@@ -150,11 +150,11 @@ uv export --format requirements-txt --no-hashes --no-dev --no-annotate -o requir
   desplegable debajo.
 - **Por variable:** una dimensión o una variable en todos los países, en el mapa y de mejor a peor.
 - **Por país:** un país en todas las variables, por dimensión, con fortalezas y debilidades.
-- **Simulación:** el peso de cada dimensión y de sus variables y, al final, la importancia de cada país. Al mover uno
+- **Simulación:** el peso de cada dimensión y de sus variables y, al final, el peso de cada país (todos de 0 a 1). Al mover uno
   se forma un **escenario temporal**: todas las pestañas se recalculan con él, al lado se ve cómo quedan los 10
   primeros y se puede guardar como un Excel nuevo en Escenarios. «Restablecer» vuelve a los pesos del archivo.
-- **Comparar:** dos escenarios lado a lado (archivos guardados o, si hay cambios, el escenario temporal), con la
-  misma escala de color, y cómo cambia el ranking.
+- **Comparar:** dos escenarios lado a lado, cada uno con su archivo (o, si hay cambios, el escenario temporal) y su
+  año, con la misma escala de color, y cómo cambia el ranking. Aquí la cabecera no muestra archivo ni año.
 - **Configuración:** cargar un Excel como escenario o como validado (se revisa antes de guardarlo), seleccionar
   cualquier archivo (el que está en uso aparece en verde, «Seleccionado») y validar un escenario.
 

@@ -5,7 +5,7 @@ import streamlit as st
 
 # table -> (key column, name column, weight column)
 WEIGHT_TABLES = {
-    "countries": ("country_id", "country_name", "importance"),
+    "countries": ("country_id", "country_name", "weight"),
     "dimensions": ("dimension_id", "dimension_name", "weight"),
     "variables": ("variable_id", "variable_name", "weight"),
 }
@@ -13,6 +13,7 @@ WEIGHTS_KEY = "weights"
 WEIGHTS_SOURCE_KEY = "weights_source"
 SLIDER_PREFIX = "slider"
 SLIDER_STEP = 0.05
+WEIGHT_MAX = 1.0
 
 
 class VariablesPanel:
@@ -45,12 +46,12 @@ class VariablesPanel:
                     values[item_id] = st.session_state[key]
 
     @staticmethod
-    def slider(table: str, item_id: str, label: str, upper: float, help_text: str = "") -> None:
+    def slider(table: str, item_id: str, label: str, help_text: str = "") -> None:
         weights = st.session_state[WEIGHTS_KEY][table]
         weights[item_id] = st.slider(
             label,
             min_value=0.0,
-            max_value=upper,
+            max_value=WEIGHT_MAX,
             value=weights[item_id],
             step=SLIDER_STEP,
             key=f"{SLIDER_PREFIX}_{table}_{item_id}",
@@ -73,7 +74,6 @@ class VariablesPanel:
     @staticmethod
     def render(tables: dict[str, pd.DataFrame]) -> None:
         weights = st.session_state[WEIGHTS_KEY]
-        upper = {table: max(1.0, max(values.values(), default=1.0)) for table, values in weights.items()}
 
         query = st.text_input("Buscar", placeholder="Variable, dimensión o país").strip().lower()
         st.button("Restablecer pesos del archivo", on_click=VariablesPanel.reset, args=(tables,), width="stretch")
@@ -88,9 +88,7 @@ class VariablesPanel:
                 if members.empty:
                     continue
             with st.expander(f"**{dimension.dimension_name}**", expanded=bool(query)):
-                VariablesPanel.slider(
-                    "dimensions", dimension_id, "Peso de la dimensión", upper["dimensions"], dimension.description
-                )
+                VariablesPanel.slider("dimensions", dimension_id, "Peso de la dimensión", dimension.description)
                 share = weights["dimensions"][dimension_id] / total_weight
                 st.caption(f"Equivale al {share:.0%} del índice total.")
                 for variable in members.itertuples():
@@ -98,20 +96,18 @@ class VariablesPanel:
                         "variables",
                         variable.variable_id,
                         variable.variable_name,
-                        upper["variables"],
                         f"{variable.description}  \nFuente: {variable.source}",
                     )
 
         if query:
             countries = countries[countries["country_name"].str.lower().str.contains(query, regex=False)]
         if not countries.empty:
-            with st.expander("**Importancia de países**", expanded=bool(query)):
+            with st.expander("**Peso de los países**", expanded=bool(query)):
                 st.caption("0 saca al país del ranking; 1 lo deja con todo su puntaje.")
                 for country in countries.itertuples():
                     VariablesPanel.slider(
                         "countries",
                         country.country_id,
                         country.country_name,
-                        upper["countries"],
                         country.description,
                     )

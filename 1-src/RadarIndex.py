@@ -11,7 +11,7 @@ class RadarIndex:
        value is better (direction -1). The home country takes part: it is the reference the others are compared with.
     3. A dimension is the weighted mean of its variables and the total the weighted mean of the dimensions; weights are
        renormalized over the values present, so a missing value does not pull a country down (see coverage).
-    4. index = total x importance; importance 0 (the home country) leaves the country out of the ranking.
+    4. index = total x country weight; weight 0 (the home country) leaves the country out of the ranking.
     """
 
     SCORE_MAX = 100
@@ -68,13 +68,13 @@ class RadarIndex:
         )
         totals = RadarIndex.weighted_mean(dimension_scores.dropna(subset=["score"]), ["country_id"])
 
-        ranking = countries[["country_id", "country_name", "importance"]].merge(
+        ranking = countries[["country_id", "country_name", "weight"]].merge(
             totals.rename("total").reset_index(), on="country_id", how="left"
         )
         ranking = ranking.merge(
             RadarIndex.coverage(normalized, variables, dimensions).reset_index(), on="country_id", how="left"
         )
-        ranking["index"] = (ranking["total"] * ranking["importance"]).where(ranking["importance"] > 0)
+        ranking["index"] = (ranking["total"] * ranking["weight"]).where(ranking["weight"] > 0)
         ranking["position"] = ranking["index"].rank(ascending=False, method="min").astype("Int64")
         ranking = ranking.sort_values(["position", "total"], ascending=[True, False], na_position="last")
 

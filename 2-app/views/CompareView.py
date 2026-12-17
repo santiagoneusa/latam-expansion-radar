@@ -9,6 +9,7 @@ import streamlit as st
 from components.ChartUtil import ChartUtil
 from components.MapUtil import MapUtil
 from FileManager import FileManager
+from ScenarioManager import ScenarioManager
 
 TEMPORARY = "Escenario temporal (sin guardar)"
 
@@ -49,17 +50,17 @@ class CompareView:
 
     @staticmethod
     def render(
-        temporary: dict | None,
+        temporary_weights: dict | None,
         files: list[Path],
         active: Path,
-        year: int | None,
-        calculate: Callable[[Path, int | None], dict | None],
+        calculate: Callable[[Path, int | None, dict | None], dict | None],
+        file_years: Callable[[Path], list[int]],
     ) -> None:
-        # the temporary scenario is offered only while it differs from the open file
+        # the temporary scenario (weights of Simulación over the selected file) is offered only while it differs
         paths = [str(path) for path in files]
-        options = ([TEMPORARY] if temporary else []) + paths
+        options = ([TEMPORARY] if temporary_weights else []) + paths
         others = [path for path in paths if path != str(active)]
-        default_b = TEMPORARY if temporary else (others[0] if others else str(active))
+        default_b = TEMPORARY if temporary_weights else (others[0] if others else str(active))
 
         def label(item: str) -> str:
             return item if item == TEMPORARY else FileManager.label(Path(item))
@@ -67,15 +68,21 @@ class CompareView:
         columns = dict(zip("AB", st.columns(2, gap="medium")))
         results = {}
         for side, default in [("A", str(active)), ("B", default_b)]:
-            choice = columns[side].selectbox(
-                f"Escenario {side}", options, index=options.index(default), format_func=label
+            scenario_column, year_column = columns[side].columns([2.2, 1], vertical_alignment="bottom")
+            choice = scenario_column.selectbox(
+                f"Escenario {side}", options, index=options.index(default), format_func=label, key=f"compare_{side}"
             )
-            result = temporary if choice == TEMPORARY else calculate(Path(choice), year)
+            path = active if choice == TEMPORARY else Path(choice)
+            year_label = year_column.selectbox(
+                "Año", [ScenarioManager.LATEST_YEAR, *file_years(path)], key=f"compare_year_{side}_{path.name}"
+            )
+            year = None if year_label == ScenarioManager.LATEST_YEAR else year_label
+            result = calculate(path, year, temporary_weights if choice == TEMPORARY else None)
             if result is None:
                 columns[side].error("Ese archivo tiene errores; revísalo en Configuración.")
                 return
             results[side] = result
-        if not temporary:
+        if not temporary_weights:
             st.caption(
                 "Para comparar pesos sin guardarlos, cámbialos en Simulación: aparecerán como escenario temporal."
             )

@@ -20,7 +20,7 @@ Out of scope: tests of any kind, seed or fixture files in the repo, ETL from `0-
 ```powershell
 uv sync                                  # install
 uv run streamlit run 2-app/app.py       # run the app (from the repo root, so .streamlit/config.toml applies)
-uv run ruff check . ; uv run ruff format --check .
+uv run black --check . ; uv run flake8 .
 ```
 
 Dependencies are declared in `pyproject.toml` (`uv add` / `uv remove`); after any change regenerate the pip file with

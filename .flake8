@@ -1,0 +1,7 @@
+[flake8]
+# like densurbam3; black owns the line length and the spaces around ":" and operators
+max-line-length = 120
+extend-ignore = E203, E501, W503
+exclude = .venv, __pycache__
+# app.py puts 1-src on the path before importing its classes
+per-file-ignores = 2-app/app.py:E402

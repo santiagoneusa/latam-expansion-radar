@@ -112,6 +112,7 @@ camino de vuelta: `ScenarioManager.build` → `ExcelDataManager` → `FileManage
 | Archivo | Para qué |
 |---|---|
 | `.streamlit/config.toml` | Tema (colores, tipografía) y `enableStaticServing` para servir `2-app/static` |
-| `pyproject.toml` | Dependencias y configuración de ruff |
+| `pyproject.toml` | Dependencias y configuración de black |
+| `.flake8` | Reglas de flake8, el revisor de estilo |
 | `uv.lock` / `requirements.txt` | Versiones exactas para uv / pip |
 | `CLAUDE.md` y `.claude/rules/` | Reglas para el asistente de código |

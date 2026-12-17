@@ -59,11 +59,11 @@ están en `.claude/rules/project-structure.md` y `.claude/rules/python.md`.
 Antes de guardar un cambio:
 
 ```powershell
-uv run ruff check .
+uv run black --check .
 ```
 
 ```powershell
-uv run ruff format --check .
+uv run flake8 .
 ```
 
 Si una dependencia cambió, regenerar `requirements.txt` (ver [Entorno de desarrollo](Dev-Environment.md)).

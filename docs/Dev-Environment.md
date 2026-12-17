@@ -66,7 +66,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 En Mac o Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`. Después se cierra y se abre de nuevo la terminal y
 se comprueba con `uv --version`.
 
-Crear el ambiente e instalar todo (incluye ruff, para revisar el código; la primera vez tarda uno o dos minutos):
+Crear el ambiente e instalar todo (incluye black y flake8, para formatear y revisar el código; la primera vez tarda uno o dos minutos):
 
 ```powershell
 uv sync
@@ -116,7 +116,7 @@ Cuando llega una versión nueva del proyecto: con uv, `uv sync`; con pip y el am
 
 | Archivo | Para qué | Quién lo edita |
 |---|---|---|
-| `pyproject.toml` | Las librerías que usa el proyecto (Streamlit, pandas, Plotly, openpyxl, Jinja2 y ruff) | Se edita con `uv add <librería>` o `uv remove <librería>` |
+| `pyproject.toml` | Las librerías que usa el proyecto (Streamlit, pandas, Plotly, openpyxl, Jinja2; y black y flake8 para el código) | Se edita con `uv add <librería>` o `uv remove <librería>` |
 | `uv.lock` | La versión exacta de cada librería y de las que ellas necesitan | Lo escribe uv |
 | `requirements.txt` | Las mismas versiones exactas, para pip | Se regenera, nunca a mano |
 

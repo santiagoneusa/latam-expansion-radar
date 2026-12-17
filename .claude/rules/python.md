@@ -17,4 +17,4 @@ Write code that reads like the code around it.
 - Errors the team can fix (a workbook, a file name) are returned or raised with a message in Spanish; the app shows it.
 - Views stay thin: they call the classes of `1-src` and draw; no formula or file handling inside a view.
 - No automated tests (project rule): validate by running the app and checking a country by hand.
-- `uv run ruff check .` and `uv run ruff format --check .` pass.
+- `uv run black --check .` and `uv run flake8 .` pass.

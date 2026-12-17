@@ -1,16 +1,10 @@
-from __future__ import annotations
-
-# external libraries imports
 import pandas as pd
 import plotly.graph_objects as go
 
 
-# main class
 class ChartUtil:
-    # one blue family for the whole app: in data, paler is less attractive and deeper blue is more attractive;
-    # the interface uses the same blue for controls, so charts and controls match
+    """Colors and plotly charts of the app: one blue family, paler is less attractive and deeper blue more."""
 
-    # public static attributes
     WHITE = "#ffffff"
     PANEL = "#f5f7fa"
     LINE = "#e3e8ef"
@@ -20,16 +14,18 @@ class ChartUtil:
     BLUE = "#2f6db3"
     DEEP_BLUE = "#0b3a75"
     SCALE = [[0.0, "#f3f7fc"], [0.25, "#c6daf0"], [0.5, "#7eaad8"], [0.75, BLUE], [1.0, DEEP_BLUE]]
+    SCORE_RANGE = (0, 100)
+
     # above this share of the scale the fill is dark enough for white labels
     LIGHT_LABEL_FROM = 0.6
-    SCORE_RANGE = (0, 100)
+
     # the one exception to the blue family: the gauges of Por país say good or bad, from the bad end to the good one
     GAUGE = ["#e4a49c", "#f1e2b4", "#8cc5a0"]
+
     # streamlit ships Source Sans 3 as "Source Sans", its default body font
     FONT = '"Source Sans", "Segoe UI", sans-serif'
     ROW_HEIGHT = 26
 
-    # private static methods
     @staticmethod
     def _layout(figure: go.Figure, height: int) -> go.Figure:
         figure.update_layout(
@@ -42,34 +38,54 @@ class ChartUtil:
         )
         return figure
 
-    # public static methods
+    @staticmethod
+    def step_text(step) -> str:
+        # "▲ 2" gained two places, "▼ 1" lost one, "=" kept it; text only, color keeps its single meaning
+        if pd.isna(step):
+            return ""
+        if step == 0:
+            return "="
+        if step > 0:
+            return f"▲ {step}"
+
+        return f"▼ {-step}"
+
     @staticmethod
     def position_change(before: pd.Series, after: pd.Series) -> pd.Series:
-        # "▲ 2" gained two places, "▼ 1" lost one, "=" kept it; text only, color keeps its single meaning
         steps = (before - after).astype("Int64")
-        return steps.map(
-            lambda step: "" if pd.isna(step) else "=" if step == 0 else f"▲ {step}" if step > 0 else f"▼ {-step}"
-        )
+        return steps.map(ChartUtil.step_text)
 
     @staticmethod
     def color(share: float) -> str:
         # share of the scale, 0-1, to its hex color; the HTML maps use it so they match the plotly charts
         share = min(max(share, 0.0), 1.0)
+
         for (start, low), (end, high) in zip(ChartUtil.SCALE, ChartUtil.SCALE[1:]):
-            if share <= end:
-                weight = (share - start) / (end - start)
-                low_rgb, high_rgb = (bytes.fromhex(code[1:]) for code in (low, high))
-                return "#" + "".join(f"{round(a + (b - a) * weight):02x}" for a, b in zip(low_rgb, high_rgb))
+            if share > end:
+                continue
+
+            # mix the two colors of this stretch of the scale
+            weight = (share - start) / (end - start)
+            color = "#"
+            for low_part, high_part in zip(bytes.fromhex(low[1:]), bytes.fromhex(high[1:])):
+                color += f"{round(low_part + (high_part - low_part) * weight):02x}"
+            return color
+
         return ChartUtil.SCALE[-1][1]
 
     @staticmethod
     def bar_figure(frame: pd.DataFrame, height: int | None = None) -> go.Figure:
         # frame: label (str, or a two-level list for grouped bars), score, text, hover; drawn top to bottom
         low, high = ChartUtil.SCORE_RANGE
+
+        labels = frame["label"]
+        if "group" in frame:
+            labels = [frame["group"], frame["label"]]
+
         figure = go.Figure(
             go.Bar(
                 x=frame["score"],
-                y=frame["label"] if "group" not in frame else [frame["group"], frame["label"]],
+                y=labels,
                 orientation="h",
                 marker=dict(
                     color=frame["score"],
@@ -95,6 +111,7 @@ class ChartUtil:
         # width, and names gives the full name for the hover
         low, high = ChartUtil.SCORE_RANGE
         full_names = [[names.get(column, column) for column in frame.columns]] * len(frame)
+
         figure = go.Figure(
             go.Heatmap(
                 z=frame.values,

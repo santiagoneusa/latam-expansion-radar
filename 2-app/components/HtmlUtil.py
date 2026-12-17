@@ -1,22 +1,16 @@
-from __future__ import annotations
-
 from pathlib import Path
 
 import streamlit as st
 from jinja2 import Environment, FileSystemLoader
 
-APP_ROOT = Path(__file__).resolve().parents[1]
-
 
 class HtmlUtil:
-    """Draws the Jinja2 templates of 2-app/templates: cards, the ranking list and the Leaflet maps.
+    """Draws the Jinja2 templates of 2-app/templates; Jinja2 escapes every value, so a name can never inject HTML."""
 
-    Streamlit widgets keep the controls and the state; HTML gives the freedom of layout the widgets lack. Values are
-    escaped by Jinja2, so a country or variable name from the workbook can never inject HTML.
-    """
-
+    APP_ROOT = Path(__file__).resolve().parents[1]
     TEMPLATES = APP_ROOT / "templates"
     STYLES = APP_ROOT / "static" / "app.css"
+
     ENVIRONMENT = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, trim_blocks=True, lstrip_blocks=True)
 
     @staticmethod
@@ -25,7 +19,7 @@ class HtmlUtil:
 
     @staticmethod
     def styles() -> None:
-        # once per run, before any template: the classes of static/app.css used by cards and lists
+        # once per run, before any template
         st.html(HtmlUtil.STYLES)
 
     @staticmethod
